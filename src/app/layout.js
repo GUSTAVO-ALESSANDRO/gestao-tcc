@@ -1,18 +1,26 @@
+"use client";
+
+import { useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
-import Navbar from "@/components/Navbar";
+import Navbar from "@/components/Navbar/Navbar";
 
-export const metadata = {
-	title: "Gestão de TCCs",
-	description: "Front-end para Sistema de Gestão de TCCs",
-};
-
+// Define a estrutura HTML raiz compartilhada por todas as rotas da aplicação
 export default function RootLayout({ children }) {
+	// Carrega o bundle JS do Bootstrap apenas no navegador para evitar erro de SSR
+	useEffect(() => {
+		import("bootstrap/dist/js/bootstrap.bundle.min.js");
+	}, []);
+
 	return (
 		<html lang="pt-BR" data-bs-theme="light">
-			<body>
+			<head>
+				<title>Gestão de TCCs</title>
+				<meta name="description" content="Sistema de Gestão de Trabalhos de Conclusão de Curso" />
+			</head>
+			<body className="bg-body text-body min-vh-100 d-flex flex-column">
 				<Navbar />
-				{children}
+				<div className="flex-grow-1">{children}</div>
 			</body>
 		</html>
 	);
