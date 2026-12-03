@@ -1,19 +1,35 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+
+// O atributo do Bootstrap é a fonte do tema exibido pelo botão.
+function subscribeTheme(onChange) {
+    const observer = new MutationObserver(onChange);
+    observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-bs-theme"],
+    });
+    return () => observer.disconnect();
+}
+
+function getTheme() {
+    return document.documentElement.getAttribute("data-bs-theme") || "light";
+}
+
+function getServerTheme() {
+    return "light";
+}
 
 export default function ThemeToggle() {
-    const [theme, setTheme] = useState("light");
+    const theme = useSyncExternalStore(subscribeTheme, getTheme, getServerTheme);
 
     useEffect(() => {
         const savedTheme = localStorage.getItem("theme") || "light";
-        setTheme(savedTheme);
         document.documentElement.setAttribute("data-bs-theme", savedTheme);
     }, []);
 
     const toggleTheme = () => {
         const nextTheme = theme === "light" ? "dark" : "light";
-        setTheme(nextTheme);
         localStorage.setItem("theme", nextTheme);
         document.documentElement.setAttribute("data-bs-theme", nextTheme);
     };
