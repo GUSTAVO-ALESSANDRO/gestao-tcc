@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { fetchTccById, updateTcc } from "@/services/tccService";
 import TccForm from "@/components/TccForm";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
+import styles from "@/components/TccPages.module.css";
 
 // Renderiza o carregamento e o formulário de edição de um TCC existente por ID
 function EditarTccContent({ id }) {
@@ -57,14 +60,10 @@ function EditarTccContent({ id }) {
 	}
 
 	return (
-		<main className="container py-4 py-md-5">
-			<div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-				<div>
-					<h1 className="h2 fw-bold mb-1">Editar TCC #{id}</h1>
-					<p className="text-body-secondary mb-0">
-						Altere os dados do trabalho ou anexe/substitua o arquivo PDF
-					</p>
-				</div>
+		<main className={`${styles.page} container py-4 py-md-5`}>
+			<Breadcrumb items={[{ label: "TCCs", href: "/tccs" }, { label: `TCC #${id}`, href: `/tccs/${id}` }, { label: "Editar" }]} />
+			<div className={styles.header}>
+				<PageHeader title={`Editar TCC #${id}`} description="Altere os dados do trabalho ou substitua o arquivo PDF." />
 
 				<Link href={`/tccs/${id}`} className="btn btn-outline-secondary">
 					<i className="fa-solid fa-arrow-left me-1" aria-hidden="true" />
@@ -73,7 +72,7 @@ function EditarTccContent({ id }) {
 			</div>
 
 			{loading && (
-				<div className="card bg-body-tertiary border p-5 text-center" role="status">
+				<div className={`${styles.statePanel} text-center`} role="status">
 					<div className="spinner-border text-primary mx-auto mb-3" aria-hidden="true" />
 					<p className="text-body-secondary mb-0">Carregando dados do TCC...</p>
 				</div>

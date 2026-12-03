@@ -12,7 +12,7 @@ import ErrorState from "@/components/ui/ErrorState";
 import { getApiErrorMessage } from "@/lib/apiClient";
 
 // Carrega um registro por ID; cada módulo define os campos exibidos e a mensagem de registro inexistente.
-export default function DetalheRegistro({ config, montarCampos, naoEncontrado }) {
+export default function DetalheRegistro({ config, montarCampos, naoEncontrado, renderAdditional }) {
     const { id } = useParams();
     const [estado, setEstado] = useState({ id: null, registro: null, relacionados: [], erro: "" });
 
@@ -38,6 +38,7 @@ export default function DetalheRegistro({ config, montarCampos, naoEncontrado })
                 ) : registro && <>
                     <PageHeader title={registro.nome} eyebrow={config.singular} />
                     <DetailCard title="Informações acadêmicas" fields={montarCampos(registro, estado.relacionados)} />
+                    {renderAdditional?.(registro)}
                 </>}
                 <Link href={config.rota} className={`btn ${styles.backButton}`}>
                     <i className="fa-solid fa-arrow-left me-2" aria-hidden="true" />Voltar à listagem

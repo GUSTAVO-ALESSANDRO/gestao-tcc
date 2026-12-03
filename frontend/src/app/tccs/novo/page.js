@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createTcc } from "@/services/tccService";
 import TccForm from "@/components/TccForm";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
+import styles from "@/components/TccPages.module.css";
 
 // Renderiza a página de cadastro de um novo TCC em /tccs/novo
 export default function NovoTccPage() {
@@ -32,14 +35,10 @@ export default function NovoTccPage() {
 	};
 
 	return (
-		<main className="container py-4 py-md-5">
-			<div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-				<div>
-					<h1 className="h2 fw-bold mb-1">Novo TCC</h1>
-					<p className="text-body-secondary mb-0">
-						Cadastre um trabalho de conclusão de curso com upload de arquivo PDF
-					</p>
-				</div>
+		<main className={`${styles.page} container py-4 py-md-5`}>
+			<Breadcrumb items={[{ label: "TCCs", href: "/tccs" }, { label: "Novo TCC" }]} />
+			<div className={styles.header}>
+				<PageHeader title="Novo TCC" description="Cadastre um trabalho e anexe o arquivo PDF." />
 
 				<Link href="/tccs" className="btn btn-outline-secondary">
 					<i className="fa-solid fa-arrow-left me-1" aria-hidden="true" />

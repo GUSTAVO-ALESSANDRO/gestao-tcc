@@ -1,39 +1,50 @@
 # Sistema de Gestão de TCCs
 
-Sistema web para consultar informações acadêmicas e acompanhar Trabalhos de Conclusão de Curso (TCCs), desenvolvido na disciplina **GAC116 - Programação Web**, da Universidade Federal de Lavras (UFLA).
+Aplicação web para consultar a estrutura acadêmica, acompanhar Trabalhos de Conclusão de Curso (TCCs) e visualizar indicadores. O projeto foi desenvolvido na disciplina **GAC116 - Programação Web**, da Universidade Federal de Lavras (UFLA). O trabalho do grupo consiste no desenvolvimento do frontend e sua integração com uma API REST existente, disponibilizada pelo professor.
 
-O trabalho do grupo consiste no desenvolvimento do frontend e na sua integração com uma API REST existente, disponibilizada pelo professor.
+## Autores
 
-## Integrantes
-
-| Nome completo | GitHub |
+| Nome | GitHub |
 | --- | --- |
 | Caio Bueno Finocchio Martins | [CaioBFM](https://github.com/CaioBFM) |
 | Diego Alves de Oliveira | [diego-codev](https://github.com/diego-codev) |
 | Gustavo Alessandro de Souza Sabino | [GUSTAVO-ALESSANDRO](https://github.com/GUSTAVO-ALESSANDRO) |
 
-## Tecnologias utilizadas
+## Tecnologias
 
-**Frontend:** JavaScript, React, Next.js, Bootstrap, Font Awesome, Axios, Chart.js e react-chartjs-2. ESLint para análise de código.
+- **Frontend:** JavaScript, React, Next.js, Bootstrap, Font Awesome, Axios, Chart.js e react-chartjs-2. ESLint é usado para análise estática.
+- **Backend:** Python, Django 6, Django REST Framework, django-cors-headers, django-filter e SQLite.
 
-**Backend:** Python, Django 6.0.3, Django REST Framework, django-cors-headers, django-filter e SQLite.
+## Funcionalidades
+
+- **Alunos e professores:** listagem com busca, filtros, paginação, ordenação e exportação CSV; detalhes com curso ou departamento e TCCs vinculados.
+- **Estrutura acadêmica:** listagem, busca e detalhes de cursos, departamentos e unidades acadêmicas, incluindo a relação entre departamentos e unidades.
+- **TCCs:** listagem, busca por título e pessoas relacionadas, filtro por status, paginação, cadastro e edição, alteração de status e upload, visualização e download de PDF. Os detalhes ligam a aluno, orientador e coorientador quando há identificadores disponíveis.
+- **Dashboard:** indicadores e gráficos de TCCs por status, orientador, curso e tipo.
+- **Interface:** página inicial com atalhos, navegação responsiva e temas claro e escuro com persistência local.
+
+As listagens oferecem estados de carregamento, erro e ausência de resultados. A API do backend fornece os dados e o banco SQLite; os dados iniciais de demonstração são criados por `backend/load.py`.
 
 ## Pré-requisitos
 
-Instale os seguintes programas antes de começar:
-
 - [Git](https://git-scm.com/downloads).
-- [Python](https://www.python.org/downloads/), versão 3.12, 3.13 ou 3.14. São as versões compatíveis com o Django 6.0, conforme a [documentação oficial](https://docs.djangoproject.com/en/6.0/faq/install/#what-python-version-can-i-use-with-django).
-- [Node.js 24 LTS](https://nodejs.org/en/download), versão utilizada no desenvolvimento.
-- npm, incluído na instalação do Node.js.
+- [Python 3.12, 3.13 ou 3.14](https://www.python.org/downloads/), compatível com Django 6.
+- [Node.js 24 LTS](https://nodejs.org/en/download) e npm, incluído na instalação do Node.js.
 
-O SQLite armazena os dados em um arquivo local e dispensa a instalação de um servidor de banco de dados separado.
+O SQLite usa um arquivo local e não exige instalação de servidor de banco de dados.
 
 ## Instalação e execução
 
-### Configuração do ambiente
+### 1. Obtenha o projeto
 
-As configurações dos dois aplicativos ficam no arquivo `.env` da raiz do repositório. Se ele ainda não existir, crie-o a partir do exemplo:
+```bash
+git clone https://github.com/GUSTAVO-ALESSANDRO/gestao-tcc.git
+cd gestao-tcc
+```
+
+### 2. Configure as variáveis de ambiente
+
+Crie o `.env` da raiz a partir do exemplo.
 
 Linux/macOS:
 
@@ -41,193 +52,134 @@ Linux/macOS:
 cp .env.example .env
 ```
 
-Windows (PowerShell):
+Windows PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Defina em `DJANGO_SECRET_KEY` uma chave aleatória e exclusiva para o ambiente local. Não compartilhe nem versione o arquivo `.env`; ele já é ignorado pelo Git. O backend lê esse arquivo ao iniciar, e o Next.js usa `NEXT_PUBLIC_API_URL` para localizar a API.
+No `.env`, substitua `DJANGO_SECRET_KEY=chave-secreta` por uma chave aleatória para desenvolvimento. Não use nem compartilhe uma chave real no repositório. O exemplo habilita `DJANGO_DEBUG=true` e limita hosts e origens CORS ao ambiente local. O Django carrega essas variáveis a partir do `.env` da raiz.
 
-### Instalação inicial
+O Next.js precisa da variável no diretório `frontend`. Crie `frontend/.env.local` com:
 
-Clone o repositório do grupo e entre na pasta do projeto:
-
-```bash
-git clone https://github.com/GUSTAVO-ALESSANDRO/gestao-tcc.git
-cd gestao-tcc
+```dotenv
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api
 ```
 
-#### Backend — primeiro terminal
+O endereço deve corresponder ao servidor Django local. `.env` e `.env.local` são ignorados pelo Git.
 
-Entre na pasta do backend e crie o ambiente virtual:
+### 3. Prepare o backend
+
+No primeiro terminal:
 
 ```bash
 cd backend
 python -m venv venv
 ```
 
-No Linux/macOS, utilize `python3` no comando de criação caso `python` não esteja disponível. No Windows, pode ser necessário utilizar `py`.
-
-Ative o ambiente virtual de acordo com seu terminal:
-
-Linux/macOS:
+Ative o ambiente virtual:
 
 ```bash
+# Linux/macOS
 source venv/bin/activate
 ```
 
-Windows (PowerShell):
-
 ```powershell
+# Windows PowerShell
 .\venv\Scripts\Activate.ps1
 ```
 
-Windows (Prompt de Comando):
-
 ```bat
+:: Windows Prompt de Comando
 venv\Scripts\activate.bat
 ```
 
-Com o ambiente virtual ativo, instale as dependências:
+Instale as dependências e prepare o banco:
 
 ```bash
 python -m pip install -r requirements.txt
-```
-
-`DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS` e `DJANGO_CORS_ALLOWED_ORIGINS` também são lidos do `.env` na raiz. Os valores do exemplo habilitam o desenvolvimento local. Em produção, mantenha o modo de depuração desativado e configure hosts e origens adequados.
-
-Aplique as migrações existentes e carregue os dados iniciais:
-
-```bash
 python manage.py migrate
 python load.py
 ```
 
-**Execute `load.py` somente na configuração inicial**, ou quando quiser reiniciar os dados de demonstração. O script apaga os registros existentes de TCCs, alunos, professores, cursos, departamentos e unidades acadêmicas antes de criar novos dados. Não o execute para iniciar o sistema no dia a dia.
+Execute `load.py` apenas ao configurar pela primeira vez ou quando quiser recriar os dados de demonstração: o script apaga registros existentes de TCCs, alunos, professores, cursos, departamentos e unidades acadêmicas antes de popular o banco.
 
-Inicie o servidor:
+Inicie a API:
 
 ```bash
 python manage.py runserver
 ```
 
-API disponível em [http://127.0.0.1:8000/api/](http://127.0.0.1:8000/api/).
+API: [http://127.0.0.1:8000/api/](http://127.0.0.1:8000/api/).
 
-#### Frontend — segundo terminal
+### 4. Prepare e inicie o frontend
 
-Mantenha o primeiro terminal aberto. Em um segundo terminal, entre na pasta do projeto clonado e depois no frontend:
+Abra um segundo terminal na raiz do projeto:
 
 ```bash
-cd gestao-tcc/frontend
+cd frontend
 npm ci
-```
-
-Se o segundo terminal já estiver na raiz `gestao-tcc`, utilize apenas `cd frontend`.
-
-Crie o arquivo de configuração local a partir do exemplo:
-
-Confira se `.env` na raiz contém a URL do backend:
-
-```dotenv
-NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api
-```
-
-Inicie o frontend. O Next.js carrega a configuração do `.env` na raiz automaticamente:
-
-```bash
 npm run dev
 ```
 
-Acesse o sistema em [http://localhost:3000](http://localhost:3000).
-
-**Os dois servidores precisam permanecer em execução simultaneamente.** Para encerrar cada um, pressione `Ctrl+C` no respectivo terminal. Se alterar `.env`, reinicie os dois servidores.
+Acesse [http://localhost:3000](http://localhost:3000). Os dois terminais devem permanecer abertos para o sistema funcionar.
 
 ### Execuções posteriores
 
-Não é necessário reinstalar as dependências nem carregar novamente os dados iniciais. Partindo da raiz do projeto, abra dois terminais.
-
-No primeiro, entre no backend e ative o ambiente virtual:
+Não é preciso repetir a instalação, as migrações ou `load.py`. Em um terminal, inicie o backend:
 
 ```bash
 cd backend
-.\venv\Scripts\Activate.ps1
 ```
 
-O caminho de ativação acima é para PowerShell no Windows; use o comando de ativação apropriado ao seu terminal, conforme a instalação inicial. Não é necessário exportar variáveis manualmente: o Django lê o `.env` na raiz. Execute:
+Ative o ambiente virtual com o comando correspondente ao seu sistema operacional, indicado acima, e execute:
 
 ```bash
 python manage.py runserver
 ```
 
-No segundo, inicie o frontend:
+Em outro terminal:
 
 ```bash
 cd frontend
 npm run dev
 ```
 
-### Validação
+### Validação do frontend
 
-Na pasta `frontend`, execute:
+Na pasta `frontend`, os comandos disponíveis são:
 
 ```bash
 npm run lint
 npm run build
 ```
 
-O primeiro comando analisa o código com ESLint; o segundo gera a versão de produção do frontend.
-
-## Funcionalidades
-
-| Módulo | Funcionalidades implementadas no frontend |
-| --- | --- |
-| Alunos | Listagem, busca por nome ou matrícula e detalhes com identificação do curso. |
-| Professores | Listagem, busca por nome e detalhes com identificação do departamento. |
-| Cursos | Listagem, busca por nome, sigla ou código e detalhes. |
-| Departamentos | Listagem, busca por nome ou sigla, filtro por unidade acadêmica e detalhes. |
-| Unidades acadêmicas | Listagem, busca por nome ou sigla e detalhes. |
-| TCCs | Listagem e busca por título, aluno, orientador ou curso; cadastro e edição; alteração de status; upload, visualização e download de PDF. |
-| Dashboard | Total de TCCs, indicadores por status e gráficos por status, orientador, curso e tipo. |
-| Interface geral | Página inicial com atalhos, navegação responsiva e alternância entre tema claro e escuro com persistência local. |
-
-As telas de consulta incluem busca, paginação, ordenação e estados de carregamento, erro e lista vazia. As telas de detalhes tratam registros inexistentes.
-
-Cursos e departamentos também são consultados como informações relacionadas nas telas de alunos e professores. O formulário de TCC valida o arquivo selecionado como PDF antes de enviá-lo como `multipart/form-data`.
-
-## Estrutura e arquitetura
+## Estrutura do projeto
 
 ```text
 gestao-tcc/
-├── .env.example         # Configuração de exemplo para os dois aplicativos
-├── .gitignore
-├── frontend/
-│   ├── src/
-│   │   ├── app/           # Páginas e rotas
-│   │   ├── components/    # Componentes de interface reutilizáveis
-│   │   ├── services/      # Consultas à API por funcionalidade
-│   │   └── lib/           # Cliente Axios compartilhado
-│   ├── public/            # Arquivos estáticos
-│   └── package.json
 ├── backend/
-│   ├── core/              # Modelos, serializers, views e migrações
-│   ├── tcc_project/       # Configuração do Django
+│   ├── core/                 # Modelos, API e migrações Django
+│   ├── tcc_project/          # Configurações e rotas do Django
+│   ├── load.py               # Dados iniciais de demonstração
 │   ├── manage.py
-│   ├── load.py
 │   └── requirements.txt
-├── LICENSE
+├── frontend/
+│   ├── src/app/              # Páginas e rotas Next.js
+│   ├── src/components/       # Componentes da interface
+│   ├── src/services/         # Integração com a API
+│   ├── src/lib/              # Cliente Axios e utilitários
+│   ├── package.json
+│   └── package-lock.json
+├── .env.example
 └── README.md
 ```
 
-O frontend e o backend são aplicações separadas. O Next.js organiza as páginas em `app`, os elementos reutilizáveis em `components` e as consultas em `services`. Os serviços utilizam o cliente Axios de `lib/apiClient.js` para enviar requisições HTTP à API REST e receber dados em JSON.
-
-O Django fornece os endpoints e acessa o banco SQLite. Ambos os aplicativos carregam suas configurações do `.env` na raiz.
+Frontend e backend são aplicações separadas. O frontend organiza as rotas em `src/app`, os componentes em `src/components` e as chamadas à API em `src/services`. Os serviços utilizam Axios para comunicação HTTP com a API REST, que envia e recebe JSON. O envio de arquivos PDF usa `multipart/form-data`.
 
 ## Créditos e referências
 
-O backend foi disponibilizado pelo professor como material acadêmico e **não foi desenvolvido pelos integrantes do grupo**. Ele foi incorporado a este repositório para facilitar a instalação e execução do sistema completo. Seu README e sua licença originais estão preservados em `backend/`. Foram feitas pequenas adaptações de segurança nas configurações: chave e modo de depuração por variáveis de ambiente, além de restrições de hosts e origens CORS.
+O backend foi fornecido pelo professor como material acadêmico e não foi desenvolvido pelos integrantes. Ele foi incorporado ao repositório para facilitar a instalação e execução do sistema completo. Seu README e sua licença originais estão preservados em `backend/`. Foram aplicadas pequenas adaptações de segurança às configurações locais: chave secreta e depuração por variáveis de ambiente, além de hosts e origens CORS restritos.
 
-Referências oficiais da disciplina:
-
-- [Backend original — projeto-gestao-tccs](https://github.com/ufla-prog-web/projeto-gestao-tccs).
-- [Material sobre Django REST Framework — aula-djangorest-01](https://github.com/ufla-prog-web/aula-djangorest-01).
+- [Backend original da disciplina](https://github.com/ufla-prog-web/projeto-gestao-tccs)
+- [Material sobre Django REST Framework](https://github.com/ufla-prog-web/aula-djangorest-01)

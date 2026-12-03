@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { getApiErrorMessage } from "@/lib/apiClient";
 import SearchBar from "@/components/ui/SearchBar";
 import FilterSelect from "@/components/ui/FilterSelect";
+import ExportButton from "@/components/ui/ExportButton";
 import Pagination from "@/components/ui/Pagination";
 import { sortRows } from "@/components/ui/DataTable";
 import PageHeader from "@/components/ui/PageHeader";
@@ -11,6 +12,7 @@ import LoadingState from "@/components/ui/LoadingState";
 import EmptyState from "@/components/ui/EmptyState";
 import ErrorState from "@/components/ui/ErrorState";
 import styles from "@/components/ui/ui.module.css";
+import { exportCsv } from "@/lib/exportCsv";
 import TabelaPessoas, { colunasPessoas } from "./TabelaPessoas";
 
 export default function ListaPessoas({ config }) {
@@ -80,6 +82,14 @@ export default function ListaPessoas({ config }) {
         ? registrosOrdenados
         : registrosOrdenados.slice((pagina - 1) * porPagina, pagina * porPagina);
 
+    function exportar() {
+        const columns = colunas.filter((column) => column.key !== "acoes").map((column) => ({
+            header: column.label,
+            value: (registro) => column.sortValue ? column.sortValue(registro) : registro[column.key],
+        }));
+        exportCsv({ filename: `${config.rota.slice(1)}.csv`, columns, rows: registrosOrdenados });
+    }
+
     return (
         <main className={styles.page}>
             <div className="container py-4 py-md-5">
@@ -92,6 +102,8 @@ export default function ListaPessoas({ config }) {
                                 onChange={alterarFiltro} options={estado.relacionados} />
                             <button type="button" className={`btn ${styles.clearButton}`} onClick={limpar}
                                 disabled={!busca && !filtro && !consulta.termo}>Limpar</button>
+                            <ExportButton onClick={exportar}
+                                disabled={estado.carregando || Boolean(estado.erro) || registrosOrdenados.length === 0} />
                         </div>
                         {!estado.carregando && !estado.erro && <p className={styles.count} role="status"><strong>{registrosFiltrados.length}</strong> {registrosFiltrados.length === 1 ? "resultado" : "resultados"}</p>}
                     </div>
