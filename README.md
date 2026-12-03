@@ -184,12 +184,15 @@ O primeiro comando analisa o código com ESLint; o segundo gera a versão de pro
 | --- | --- |
 | Alunos | Listagem, busca por nome ou matrícula e detalhes com identificação do curso. |
 | Professores | Listagem, busca por nome e detalhes com identificação do departamento. |
+| Cursos | Listagem, busca por nome, sigla ou código e detalhes. |
+| Departamentos | Listagem, busca por nome ou sigla, filtro por unidade acadêmica e detalhes. |
+| Unidades acadêmicas | Listagem, busca por nome ou sigla e detalhes. |
 | Dashboard | Total de TCCs, gráficos por status e orientador e atualização dos dados. |
 | Interface geral | Página inicial com atalhos, navegação responsiva e alternância entre tema claro e escuro com persistência local. |
 
-As consultas de alunos e professores incluem quantidade de resultados e estados de carregamento, erro, lista vazia e registro inexistente.
+As consultas de alunos, professores, cursos, departamentos e unidades acadêmicas incluem quantidade de resultados e estados de carregamento, erro, lista vazia e registro inexistente.
 
-As páginas próprias de TCCs, cursos, departamentos e unidades acadêmicas ainda apresentam apenas seus títulos. Cadastro de TCCs, upload de PDF e alteração de status não estão implementados no frontend. Cursos e departamentos já são consultados como informações relacionadas nas telas de alunos e professores.
+Cursos e departamentos também são consultados como informações relacionadas nas telas de alunos e professores.
 
 ## Estrutura e arquitetura
 
