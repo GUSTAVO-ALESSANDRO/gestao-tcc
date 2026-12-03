@@ -36,9 +36,6 @@ function NavbarView({ pathname }) {
 		<nav className={`navbar navbar-expand-lg bg-body-tertiary border-bottom sticky-top py-2 ${styles.navbar}`}>
 			<div className="container-fluid px-3 px-lg-4">
 				<Link href="/" className={`navbar-brand d-flex align-items-center gap-2 fw-bold mb-0 ${styles.brand}`}>
-					<span className="d-inline-flex align-items-center justify-content-center rounded bg-primary text-white" style={{ width: "34px", height: "34px" }}>
-						<i className="fa-solid fa-layer-group fa-sm" />
-					</span>
 					<span>Gestão de TCCs</span>
 				</Link>
 
@@ -71,7 +68,6 @@ function NavbarView({ pathname }) {
 										className={`nav-link d-flex align-items-center gap-2 ${styles.navLink} ${isActive ? styles.navLinkActive : ""}`}
 										aria-current={isActive ? "page" : undefined}
 									>
-										<i className={`fa-solid ${item.icon} fa-xs`} />
 										<span>{item.label}</span>
 									</Link>
 								</li>

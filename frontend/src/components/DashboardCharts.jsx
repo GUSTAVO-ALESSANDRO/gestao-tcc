@@ -2,157 +2,138 @@
 
 import { useEffect, useState } from "react";
 import {
-	Chart as ChartJS,
-	ArcElement,
-	BarElement,
-	CategoryScale,
-	LinearScale,
-	Tooltip,
-	Legend,
+    Chart as ChartJS,
+    ArcElement,
+    BarElement,
+    CategoryScale,
+    LinearScale,
+    Tooltip,
+    Legend,
 } from "chart.js";
 import { Bar, Doughnut } from "react-chartjs-2";
+import styles from "./Dashboard.module.css";
 
-// Registra apenas os elementos necessários para manter o bundle do Chart.js enxuto
 ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
-// Renderiza os gráficos de TCCs por status e por orientador com adaptação ao tema
-export default function DashboardCharts({ porStatus = {}, porOrientador = {} }) {
-	const [isDark, setIsDark] = useState(false);
+const STATUS_COLORS = {
+    "em elaboração": "--warning",
+    enviado: "--info",
+    aprovado: "--success",
+    reprovado: "--danger",
+};
 
-	// Observa mudanças em data-bs-theme para atualizar cores desenhadas no canvas
-	useEffect(() => {
-		const updateThemeFlag = () => {
-			const currentTheme = document.documentElement.getAttribute("data-bs-theme");
-			setIsDark(currentTheme === "dark");
-		};
+function ChartPanel({ title, emptyMessage, hasData, children }) {
+    return <div className="col-12 col-lg-6">
+        <section className={styles.chart} aria-label={title}>
+            <div className={styles.chartHeader}><h2>{title}</h2></div>
+            <div className={styles.chartBody}>
+                {hasData ? <div className={styles.chartCanvas}>{children}</div> :
+                    <p className={styles.chartEmpty}>{emptyMessage}</p>}
+            </div>
+        </section>
+    </div>;
+}
 
-		updateThemeFlag();
+function entries(data) {
+    return Object.entries(data).map(([label, value]) => [label, Number(value) || 0]);
+}
 
-		const observer = new MutationObserver(updateThemeFlag);
-		observer.observe(document.documentElement, {
-			attributes: true,
-			attributeFilter: ["data-bs-theme"],
-		});
+export default function DashboardCharts({ porStatus = {}, porOrientador = {}, porCurso = {}, porTipo = {} }) {
+    const [isDark, setIsDark] = useState(false);
 
-		return () => observer.disconnect();
-	}, []);
+    useEffect(() => {
+        const updateTheme = () => setIsDark(document.documentElement.getAttribute("data-bs-theme") === "dark");
+        updateTheme();
+        const observer = new MutationObserver(updateTheme);
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-bs-theme"] });
+        return () => observer.disconnect();
+    }, []);
 
-	const textColor = isDark ? "#e9ecef" : "#212529";
-	const gridColor = isDark ? "rgba(255, 255, 255, 0.12)" : "rgba(0, 0, 0, 0.08)";
+    const textColor = isDark ? "#e8ebef" : "#20252b";
+    const gridColor = isDark ? "rgba(255, 255, 255, 0.12)" : "rgba(0, 0, 0, 0.08)";
+    const categoryColors = isDark
+        ? ["#8ab4dc", "#e4a478", "#a8c397", "#c4a5d4", "#d5ba81", "#83beb9", "#dfa3a5", "#aab4ce"]
+        : ["#487da6", "#bb794e", "#6f9160", "#9270a6", "#a78942", "#4e908a", "#b7676b", "#7484a5"];
 
-	const statusLabels = Object.keys(porStatus);
-	const statusValues = Object.values(porStatus).map((v) => Number(v) || 0);
+    const status = entries(porStatus);
+    const orientadores = entries(porOrientador)
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR"));
+    const cursos = entries(porCurso);
+    const tipos = entries(porTipo);
 
-	const advisorLabels = Object.keys(porOrientador);
-	const advisorValues = Object.values(porOrientador).map((v) => Number(v) || 0);
+    const doughnutOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom", labels: { color: textColor } } },
+    };
+    const barOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            x: {
+                ticks: { color: textColor, autoSkip: false, minRotation: 90, maxRotation: 90, font: { size: 10 } },
+                grid: { display: false },
+            },
+            y: {
+                beginAtZero: true,
+                ticks: { color: textColor, stepSize: 1 },
+                grid: { color: gridColor },
+            },
+        },
+    };
 
-	const statusChartData = {
-		labels: statusLabels,
-		datasets: [
-			{
-				label: "Quantidade de TCCs",
-				data: statusValues,
-				backgroundColor: [
-					"rgba(25, 135, 84, 0.78)",
-					"rgba(255, 193, 7, 0.78)",
-					"rgba(13, 202, 240, 0.78)",
-					"rgba(220, 53, 69, 0.78)",
-					"rgba(13, 110, 253, 0.78)",
-				],
-				borderWidth: 1,
-			},
-		],
-	};
+    const statusData = {
+        labels: status.map(([label]) => label),
+        datasets: [{
+            label: "Quantidade de TCCs",
+            data: status.map(([, value]) => value),
+            backgroundColor: (context) => {
+                const label = status[context.dataIndex]?.[0].toLocaleLowerCase("pt-BR");
+                const variable = STATUS_COLORS[label] || "--neutral";
+                return getComputedStyle(context.chart.canvas).getPropertyValue(variable).trim();
+            },
+        }],
+    };
+    const orientadorData = {
+        labels: orientadores.map(([label]) => label),
+        datasets: [{
+            label: "TCCs orientados",
+            data: orientadores.map(([, value]) => value),
+            backgroundColor: orientadores.map((_, index) => categoryColors[index % categoryColors.length]),
+            borderRadius: 4,
+        }],
+    };
+    const cursoData = {
+        labels: cursos.map(([label]) => label),
+        datasets: [{
+            label: "Quantidade de TCCs",
+            data: cursos.map(([, value]) => value),
+            backgroundColor: cursos.map((_, index) => categoryColors[index % categoryColors.length]),
+            borderRadius: 4,
+        }],
+    };
+    const tipoData = {
+        labels: tipos.map(([label]) => label),
+        datasets: [{
+            label: "Quantidade de TCCs",
+            data: tipos.map(([, value]) => value),
+            backgroundColor: tipos.map((_, index) => categoryColors[index % categoryColors.length]),
+        }],
+    };
 
-	const statusChartOptions = {
-		responsive: true,
-		maintainAspectRatio: false,
-		plugins: {
-			legend: {
-				position: "bottom",
-				labels: { color: textColor },
-			},
-		},
-	};
-
-	const advisorChartData = {
-		labels: advisorLabels,
-		datasets: [
-			{
-				label: "TCCs Orientados",
-				data: advisorValues,
-				backgroundColor: "rgba(13, 110, 253, 0.75)",
-				borderColor: "rgba(13, 110, 253, 1)",
-				borderWidth: 1,
-				borderRadius: 6,
-			},
-		],
-	};
-
-	const advisorChartOptions = {
-		responsive: true,
-		maintainAspectRatio: false,
-		plugins: {
-			legend: {
-				display: false,
-				labels: { color: textColor },
-			},
-		},
-		scales: {
-			x: {
-				ticks: { color: textColor },
-				grid: { color: gridColor },
-			},
-			y: {
-				beginAtZero: true,
-				// stepSize: 1 evita frações em eixos de contagem inteira de trabalhos
-				ticks: { color: textColor, stepSize: 1 },
-				grid: { color: gridColor },
-			},
-		},
-	};
-
-	return (
-		<div className="row g-4">
-			<div className="col-12 col-lg-6">
-				<div className="card h-100 bg-body-tertiary border shadow-sm">
-					<div className="card-header bg-transparent border-bottom py-3">
-						<h2 className="h6 fw-bold mb-0">
-							<i className="fa-solid fa-chart-pie me-2 text-primary" />
-							TCCs por Status
-						</h2>
-					</div>
-					<div className="card-body">
-						{statusLabels.length === 0 ? (
-							<p className="text-body-secondary text-center my-5">Nenhum dado por status disponível.</p>
-						) : (
-							<div style={{ height: "290px" }}>
-								<Doughnut data={statusChartData} options={statusChartOptions} />
-							</div>
-						)}
-					</div>
-				</div>
-			</div>
-
-			<div className="col-12 col-lg-6">
-				<div className="card h-100 bg-body-tertiary border shadow-sm">
-					<div className="card-header bg-transparent border-bottom py-3">
-						<h2 className="h6 fw-bold mb-0">
-							<i className="fa-solid fa-chart-column me-2 text-primary" />
-							TCCs por Orientador
-						</h2>
-					</div>
-					<div className="card-body">
-						{advisorLabels.length === 0 ? (
-							<p className="text-body-secondary text-center my-5">Nenhum dado por orientador disponível.</p>
-						) : (
-							<div style={{ height: "290px" }}>
-								<Bar data={advisorChartData} options={advisorChartOptions} />
-							</div>
-						)}
-					</div>
-				</div>
-			</div>
-		</div>
-	);
+    return <div className="row g-4">
+        <ChartPanel title="TCCs por Status" emptyMessage="Nenhum dado por status disponível." hasData={status.length > 0}>
+            <Doughnut data={statusData} options={doughnutOptions} />
+        </ChartPanel>
+        <ChartPanel title="TCCs por Orientador" emptyMessage="Nenhum dado por orientador disponível." hasData={orientadores.length > 0}>
+            <Bar data={orientadorData} options={barOptions} />
+        </ChartPanel>
+        <ChartPanel title="TCCs por Curso" emptyMessage="Nenhum dado por curso disponível." hasData={cursos.length > 0}>
+            <Bar data={cursoData} options={barOptions} />
+        </ChartPanel>
+        <ChartPanel title="TCCs por Tipo" emptyMessage="Nenhum dado por tipo disponível." hasData={tipos.length > 0}>
+            <Doughnut data={tipoData} options={doughnutOptions} />
+        </ChartPanel>
+    </div>;
 }

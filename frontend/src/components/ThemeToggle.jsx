@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import styles from "./Navbar/Navbar.module.css";
 
 // O atributo do Bootstrap é a fonte do tema exibido pelo botão.
 function subscribeTheme(onChange) {
@@ -38,8 +39,8 @@ export default function ThemeToggle() {
         <button
         type="button"
         onClick={toggleTheme}
-        className="btn btn-outline-secondary btn-sm"
-        aria-label="Alternar tema"
+        className={`btn btn-outline-secondary btn-sm ${styles.themeButton}`}
+        aria-label={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"}
         title={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"}
         >
         <i className={`fa-solid ${theme === "light" ? "fa-moon" : "fa-sun"}`} />
