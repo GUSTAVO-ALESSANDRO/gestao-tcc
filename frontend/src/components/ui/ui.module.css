@@ -1,24 +1,8 @@
 .page {
-    --surface: #fff;
-    --canvas: #f5f6f8;
-    --text: #20252b;
-    --muted: #596579;
-    --border: #dde2e8;
-    --accent: #285780;
-    --hover: #f0f4f8;
     flex: 1;
     min-width: 0;
     background: var(--canvas);
     color: var(--text);
-}
-:global([data-bs-theme="dark"]) .page {
-    --surface: #20242a;
-    --canvas: #15181c;
-    --text: #e8ebef;
-    --muted: #b4bec9;
-    --border: #343a43;
-    --accent: #8ab4dc;
-    --hover: #292f37;
 }
 .heading { margin-bottom: 1.75rem; }
 .heading h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); font-weight: 700; letter-spacing: -.025em; margin: 0 0 .4rem; }
@@ -67,12 +51,3 @@
 :global(.flex-grow-1):has(> .page) { display: flex; flex-direction: column; }
 .separator { margin-right: .65rem; }
 
-/* Valores locais permitem usar cada componente também fora das páginas de pessoas. */
-.heading, .search, .tableWrap, .breadcrumb, .details, .state {
-    --surface: #fff; --text: #20252b; --muted: #596579;
-    --border: #dde2e8; --accent: #285780; --hover: #f0f4f8;
-}
-:global([data-bs-theme="dark"]) :is(.heading, .search, .tableWrap, .breadcrumb, .details, .state) {
-    --surface: #20242a; --text: #e8ebef; --muted: #b4bec9;
-    --border: #343a43; --accent: #8ab4dc; --hover: #292f37;
-}

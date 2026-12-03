@@ -30,6 +30,8 @@ export async function fetchTccStatistics() {
 				totalGeral: Number(data.total_geral ?? 0),
 				porStatus: data.por_status && typeof data.por_status === "object" ? data.por_status : {},
 				porOrientador: data.por_orientador && typeof data.por_orientador === "object" ? data.por_orientador : {},
+				porCurso: data.por_curso && typeof data.por_curso === "object" ? data.por_curso : {},
+				porTipo: data.por_tipo && typeof data.por_tipo === "object" ? data.por_tipo : {},
 			},
 			error: null,
 		};

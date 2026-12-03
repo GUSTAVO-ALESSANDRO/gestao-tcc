@@ -1,45 +1,5 @@
-.navbar {
-	backdrop-filter: blur(8px);
-	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-}
-
-.brand {
-	letter-spacing: -0.01em;
-	transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.brand:hover {
-	opacity: 0.88;
-	transform: translateY(-1px);
-}
-
-.navLink {
-	position: relative;
-	padding: 0.45rem 0.75rem !important;
-	border-radius: 0.5rem;
-	font-weight: 500;
-	transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
-}
-
-.navLink:hover {
-	background-color: var(--bs-secondary-bg);
-	color: var(--bs-primary) !important;
-	transform: translateY(-1px);
-}
-
-.navLinkActive {
-	background-color: rgba(var(--bs-primary-rgb), 0.14);
-	color: var(--bs-primary) !important;
-	font-weight: 600;
-}
-
-.navLinkActive::after {
-	content: "";
-	position: absolute;
-	left: 0.75rem;
-	right: 0.75rem;
-	bottom: 0.15rem;
-	height: 2px;
-	border-radius: 999px;
-	background-color: var(--bs-primary);
-}
+.navbar { background: var(--surface) !important; border-color: var(--border) !important; }
+.brand { color: var(--text) !important; font-size: 1rem; letter-spacing: -.02em; white-space: nowrap; }
+.navLink { color: var(--muted) !important; padding: .5rem .6rem !important; border-radius: 4px; font-size: .875rem; font-weight: 600; transition: background-color .15s, color .15s; }
+.navLink:hover, .navLinkActive { background: var(--hover); color: var(--accent) !important; }
+.themeButton { min-width: 38px; min-height: 38px; }

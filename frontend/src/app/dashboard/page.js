@@ -5,6 +5,8 @@ import Link from "next/link";
 import { fetchTccStatistics } from "@/services/dashboardService";
 import DashboardKpis from "@/components/DashboardKpis";
 import DashboardCharts from "@/components/DashboardCharts";
+import PageHeader from "@/components/ui/PageHeader";
+import LoadingState from "@/components/ui/LoadingState";
 
 // Renderiza a página do Dashboard de Estatísticas integrada ao endpoint /tccs/estatisticas/
 export default function DashboardPage() {
@@ -12,6 +14,8 @@ export default function DashboardPage() {
 		totalGeral: 0,
 		porStatus: {},
 		porOrientador: {},
+		porCurso: {},
+		porTipo: {},
 	});
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
@@ -47,9 +51,7 @@ export default function DashboardPage() {
 	return (
 		<main className="container py-4 py-md-5">
 			<div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-				<div>
-					<h1 className="h2 fw-bold mb-1">Dashboard de Estatísticas</h1>
-				</div>
+				<PageHeader title="Dashboard de Estatísticas" description="Acompanhe os dados dos trabalhos de conclusão de curso." />
 
 				<div className="d-flex align-items-center gap-2">
 					<button
@@ -68,14 +70,7 @@ export default function DashboardPage() {
 				</div>
 			</div>
 
-			{loading && (
-				<div className="card bg-body-tertiary border p-5 text-center my-4">
-					<div className="spinner-border text-primary mx-auto mb-3" role="status">
-						<span className="visually-hidden">Carregando estatísticas...</span>
-					</div>
-					<p className="text-body-secondary mb-0">Carregando dados estatísticos...</p>
-				</div>
-			)}
+			{loading && <LoadingState message="Carregando dados estatísticos..." />}
 
 			{!loading && error && (
 				<div className="alert alert-danger d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
@@ -92,7 +87,8 @@ export default function DashboardPage() {
 			{!loading && !error && (
 				<>
 					<DashboardKpis totalGeral={stats.totalGeral} porStatus={stats.porStatus} />
-					<DashboardCharts porStatus={stats.porStatus} porOrientador={stats.porOrientador} />
+					<DashboardCharts porStatus={stats.porStatus} porOrientador={stats.porOrientador}
+						porCurso={stats.porCurso} porTipo={stats.porTipo} />
 				</>
 			)}
 		</main>
