@@ -1,7 +1,8 @@
-export default function CursosPage() {
-	return (
-		<main className="container py-4">
-			<h1>Cursos</h1>
-		</main>
-	);
+"use client";
+
+import ListaEstrutura from "@/components/EstruturaAcademica/ListaEstrutura";
+import { cursos } from "@/components/EstruturaAcademica/config";
+
+export default function Page() {
+    return <ListaEstrutura config={cursos} />;
 }
