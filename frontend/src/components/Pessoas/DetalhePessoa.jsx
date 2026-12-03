@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import styles from "./Pessoas.module.css";
 import { getApiErrorMessage } from "@/lib/apiClient";
 import { nomeRelacionado } from "./config";
 
@@ -24,28 +25,36 @@ export default function DetalhePessoa({ config }) {
 
     const registro = estado.registro;
     return (
-        <main className="container py-4">
-            <h1 className="mb-4">Detalhes de {config.singular.toLowerCase()}</h1>
-            {estado.id !== id ? <p role="status">Carregando...</p> : estado.erro ? (
-                <div className="alert alert-danger" role="alert">{estado.erro}</div>
-            ) : registro && (
-                <div className="card mb-4"><div className="card-body">
-                    <dl className="row mb-0">
-                        <dt className="col-sm-3">ID</dt><dd className="col-sm-9">{registro.id}</dd>
-                        <dt className="col-sm-3">Nome</dt><dd className="col-sm-9">{registro.nome}</dd>
-                        {config.relacao === "curso" && <>
-                            <dt className="col-sm-3">Matrícula</dt><dd className="col-sm-9">{registro.matricula}</dd>
-                        </>}
-                        <dt className="col-sm-3">{config.rotuloRelacao}</dt>
-                        <dd className="col-sm-9">{nomeRelacionado(registro, estado.relacionados, config)}</dd>
-                        <dt className="col-sm-3">ID do {config.rotuloRelacao.toLowerCase()}</dt>
-                        <dd className="col-sm-9">{registro[config.relacao]}</dd>
-                    </dl>
-                </div></div>
-            )}
-            <Link href={config.rota} className="btn btn-outline-secondary">
-                <i className="fa-solid fa-arrow-left me-2" aria-hidden="true" />Voltar à listagem
-            </Link>
+        <main className={styles.page}>
+            <div className="container py-4 py-md-5">
+                <nav aria-label="Navegação estrutural" className={styles.breadcrumb}>
+                    <Link href={config.rota}>{config.titulo}</Link><span aria-hidden="true">/</span><span aria-current="page">Detalhes</span>
+                </nav>
+                {estado.id !== id ? <div className={styles.state} role="status"><span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />Carregando dados...</div> : estado.erro ? (
+                    <div className={`${styles.state} ${styles.error}`} role="alert">{estado.erro}</div>
+                ) : registro && <>
+                    <header className={styles.heading}>
+                        <p className={styles.eyebrow}>{config.singular}</p>
+                        <h1>{registro.nome}</h1>
+                        <p>Informações acadêmicas e identificação.</p>
+                    </header>
+                    <section className={`${styles.panel} ${styles.details}`} aria-labelledby="dados-academicos">
+                        <div className={styles.sectionIntro}>
+                            <h2 id="dados-academicos">Informações acadêmicas</h2>
+                            <p>Dados vinculados ao registro.</p>
+                        </div>
+                        <dl className={styles.fields}>
+                            {config.relacao === "curso" && <div><dt>Matrícula</dt><dd>{registro.matricula}</dd></div>}
+                            <div><dt>{config.rotuloRelacao}</dt><dd>{nomeRelacionado(registro, estado.relacionados, config)}</dd></div>
+                            <div className={styles.secondary}><dt>ID do {config.rotuloRelacao.toLowerCase()}</dt><dd>{registro[config.relacao]}</dd></div>
+                            <div className={styles.secondary}><dt>ID do registro</dt><dd>{registro.id}</dd></div>
+                        </dl>
+                    </section>
+                </>}
+                <Link href={config.rota} className={`btn ${styles.backButton}`}>
+                    <i className="fa-solid fa-arrow-left me-2" aria-hidden="true" />Voltar à listagem
+                </Link>
+            </div>
         </main>
     );
 }
