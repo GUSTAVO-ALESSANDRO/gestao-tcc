@@ -10,7 +10,6 @@ import TccTable from "@/components/TccTable";
 // Remove acentos e normaliza para minúsculas para comparar termos de forma equivalente
 function normalizeText(value) {
 	if (value === null || value === undefined) return "";
-	// Decompõe caracteres acentuados e remove marcas diacríticas antes de colocar em minúsculo
 	return String(value)
 		.normalize("NFD")
 		.replace(/[\u0300-\u036f]/g, "")
@@ -32,8 +31,11 @@ function buildSearchableText(tcc) {
 		tcc.id,
 		tcc.titulo,
 		tcc.title,
+		tcc.aluno_nome,
 		extractText(tcc.aluno),
+		tcc.orientador_nome,
 		extractText(tcc.orientador || tcc.professor),
+		tcc.curso_nome,
 		extractText(tcc.curso),
 	]
 		.filter(Boolean)
@@ -53,7 +55,7 @@ export default function TccsPage() {
 	const [updatingId, setUpdatingId] = useState(null);
 
 	// Carrega a lista de TCCs a partir da API Django REST
-	const loadTccs = async () => {
+	async function loadTccs() {
 		setLoading(true);
 		setError(null);
 		const result = await fetchTccs();
@@ -64,14 +66,32 @@ export default function TccsPage() {
 			setTccs(result.data);
 		}
 		setLoading(false);
-	};
+	}
 
+	// Executa a busca inicial na montagem cancelando atualizações se o componente desmontar
 	useEffect(() => {
-		loadTccs();
+		let active = true;
+
+		async function fetchInitial() {
+			const result = await fetchTccs();
+			if (!active) return;
+
+			if (result.error) {
+				setError(result.error);
+			} else {
+				setTccs(result.data);
+			}
+			setLoading(false);
+		}
+
+		fetchInitial();
+		return () => {
+			active = false;
+		};
 	}, []);
 
 	// Altera o status de um TCC na API e atualiza o estado local com feedback visual
-	const handleQuickStatusChange = async (tccId, newStatus) => {
+	async function handleQuickStatusChange(tccId, newStatus) {
 		setUpdatingId(tccId);
 		setFeedback(null);
 
@@ -90,13 +110,13 @@ export default function TccsPage() {
 		}
 
 		setUpdatingId(null);
-	};
+	}
 
 	// Restaura busca textual e filtro de status para o estado inicial
-	const handleClearFilters = () => {
+	function handleClearFilters() {
 		setSearch("");
 		setStatusFilter("all");
-	};
+	}
 
 	// Filtra os TCCs carregados ignorando acentos e diferenças de caixa
 	const filteredTccs = useMemo(() => {

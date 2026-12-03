@@ -1,12 +1,70 @@
 import apiClient, { getApiErrorMessage } from "@/lib/apiClient";
 
+function normalizeList(data) {
+	return Array.isArray(data) ? data : data?.results || [];
+}
+
+function getRelationRecord(value, recordsById) {
+	if (value === null || value === undefined || value === "") return null;
+	if (typeof value === "object") {
+		if (value.nome || value.name || value.titulo) return value;
+		value = value.id;
+	}
+	return value === null || value === undefined ? null : recordsById.get(String(value)) || null;
+}
+
+function getRecordName(record) {
+	return record?.nome || record?.name || record?.titulo || "";
+}
+
+async function fetchTccReferences() {
+	const [alunosResponse, professoresResponse, cursosResponse] = await Promise.all([
+		apiClient.get("/alunos/"),
+		apiClient.get("/professores/"),
+		apiClient.get("/cursos/"),
+	]);
+	const alunos = normalizeList(alunosResponse.data);
+	const professores = normalizeList(professoresResponse.data);
+	const cursos = normalizeList(cursosResponse.data);
+
+	return {
+		alunos,
+		professores,
+		cursos,
+		alunosById: new Map(alunos.map((aluno) => [String(aluno.id), aluno])),
+		professoresById: new Map(professores.map((professor) => [String(professor.id), professor])),
+		cursosById: new Map(cursos.map((curso) => [String(curso.id), curso])),
+	};
+}
+
+function addTccRelationNames(tcc, references) {
+	const aluno = getRelationRecord(tcc.aluno, references.alunosById);
+	const orientador = getRelationRecord(tcc.orientador || tcc.professor, references.professoresById);
+	const coorientador = getRelationRecord(tcc.coorientador, references.professoresById);
+	const presidente = getRelationRecord(tcc.presidente, references.professoresById);
+	const primeiroMembro = getRelationRecord(tcc.primeiro_membro, references.professoresById);
+	const segundoMembro = getRelationRecord(tcc.segundo_membro, references.professoresById);
+	const curso = getRelationRecord(aluno?.curso ?? tcc.curso, references.cursosById);
+
+	return {
+		...tcc,
+		aluno_nome: tcc.aluno_nome || getRecordName(aluno),
+		orientador_nome: tcc.orientador_nome || getRecordName(orientador),
+		coorientador_nome: tcc.coorientador_nome || getRecordName(coorientador),
+		presidente_nome: tcc.presidente_nome || getRecordName(presidente),
+		primeiro_membro_nome: tcc.primeiro_membro_nome || getRecordName(primeiroMembro),
+		segundo_membro_nome: tcc.segundo_membro_nome || getRecordName(segundoMembro),
+		curso_nome: tcc.curso_nome || getRecordName(curso),
+	};
+}
+
 // Monta um objeto FormData compatível com multipart/form-data no Django REST Framework
 export function buildTccFormData(payload = {}, file = null) {
 	const formData = new FormData();
 
-	// Ignora valores nulos ou vazios para não sobrescrever campos opcionais com vazio
+	// Preserva valores vazios para permitir limpar campos opcionais durante a edição
 	Object.entries(payload).forEach(([key, value]) => {
-		if (value !== undefined && value !== null && String(value).trim() !== "") {
+		if (value !== undefined && value !== null) {
 			formData.append(key, value);
 		}
 	});
@@ -39,9 +97,14 @@ export function getPdfUrl(tcc = {}) {
 // Lista todos os TCCs cadastrados na API
 export async function fetchTccs() {
 	try {
-		const response = await apiClient.get("/tccs/");
-		const items = Array.isArray(response.data) ? response.data : response.data?.results || [];
-		return { data: items, error: null };
+		const [response, references] = await Promise.all([
+			apiClient.get("/tccs/"),
+			fetchTccReferences(),
+		]);
+		return {
+			data: normalizeList(response.data).map((tcc) => addTccRelationNames(tcc, references)),
+			error: null,
+		};
 	} catch (error) {
 		return {
 			data: [],
@@ -53,8 +116,11 @@ export async function fetchTccs() {
 // Busca um único TCC pelo seu ID
 export async function fetchTccById(id) {
 	try {
-		const response = await apiClient.get(`/tccs/${encodeURIComponent(id)}/`);
-		return { data: response.data, error: null };
+		const [response, references] = await Promise.all([
+			apiClient.get(`/tccs/${encodeURIComponent(id)}/`),
+			fetchTccReferences(),
+		]);
+		return { data: addTccRelationNames(response.data, references), error: null };
 	} catch (error) {
 		return {
 			data: null,
@@ -111,19 +177,13 @@ export async function updateTccStatus(id, statusValue) {
 // Carrega alunos, professores e cursos em paralelo para popular os selects do formulário
 export async function fetchTccFormOptions() {
 	try {
-		const [alunosRes, professoresRes, cursosRes] = await Promise.all([
-			apiClient.get("/alunos/"),
-			apiClient.get("/professores/"),
-			apiClient.get("/cursos/"),
-		]);
-
-		const normalizeList = (resData) => (Array.isArray(resData) ? resData : resData?.results || []);
+		const references = await fetchTccReferences();
 
 		return {
 			data: {
-				alunos: normalizeList(alunosRes.data),
-				professores: normalizeList(professoresRes.data),
-				cursos: normalizeList(cursosRes.data),
+				alunos: references.alunos,
+				professores: references.professores,
+				cursos: references.cursos,
 			},
 			error: null,
 		};

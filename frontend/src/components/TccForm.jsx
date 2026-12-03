@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { TCC_STATUS_OPTIONS } from "@/lib/tccStatus";
-import { fetchTccFormOptions } from "@/services/tccService";
+import { fetchTccFormOptions, getPdfUrl } from "@/services/tccService";
 
 const TCC_TIPO_OPTIONS = [
 	{ value: "MONOGRAFIA", label: "Monografia" },
@@ -30,43 +30,61 @@ function formatPersonLabel(person) {
 	return person.nome || `Registro #${person.id}`;
 }
 
-// Renderiza formulário de cadastro de TCC alinhado aos campos do modelo Django REST
+// Extrai o ID numérico/string de um campo relacional que pode vir como objeto ou ID direto
+function extractRelationId(value) {
+	if (value === null || value === undefined || value === "") return "";
+	if (typeof value === "object") return String(value.id ?? "");
+	return String(value);
+}
+
+// Verifica se o conteúdo inicial do arquivo começa com o cabeçalho padrão %PDF-
+async function hasPdfHeader(file) {
+	const buffer = await file.slice(0, 5).arrayBuffer();
+	const bytes = new Uint8Array(buffer);
+	const signature = String.fromCharCode(...bytes);
+	return signature === "%PDF-";
+}
+
+// Renderiza formulário de cadastro/edição de TCC com validação de PDF e envio via FormData
 export default function TccForm({
+	initialData = null,
 	onSubmit,
 	submitting = false,
 	submitError = null,
+	submitLabel = "Salvar TCC",
 	cancelHref = "/tccs",
 }) {
 	const [options, setOptions] = useState({ alunos: [], professores: [] });
 	const [loadingOptions, setLoadingOptions] = useState(true);
 	const [optionsError, setOptionsError] = useState(null);
 
-	const [titulo, setTitulo] = useState("");
-	const [resumo, setResumo] = useState("");
-	const [palavrasChave, setPalavrasChave] = useState("");
-	const [tipo, setTipo] = useState("MONOGRAFIA");
-	const [idioma, setIdioma] = useState("PT");
-	const [semestreDefesa, setSemestreDefesa] = useState("");
-	const [alunoId, setAlunoId] = useState("");
-	const [orientadorId, setOrientadorId] = useState("");
-	const [coorientadorId, setCoorientadorId] = useState("");
-	const [presidenteId, setPresidenteId] = useState("");
-	const [primeiroMembroId, setPrimeiroMembroId] = useState("");
-	const [segundoMembroId, setSegundoMembroId] = useState("");
-	const [status, setStatus] = useState("0");
+	const [titulo, setTitulo] = useState(() => initialData?.titulo || initialData?.title || "");
+	const [resumo, setResumo] = useState(() => initialData?.resumo || "");
+	const [palavrasChave, setPalavrasChave] = useState(() => initialData?.palavras_chave || "");
+	const [tipo, setTipo] = useState(() => initialData?.tipo || "MONOGRAFIA");
+	const [idioma, setIdioma] = useState(() => initialData?.idioma || "PT");
+	const [semestreDefesa, setSemestreDefesa] = useState(() => initialData?.semestre_letivo_defesa || "");
+	const [alunoId, setAlunoId] = useState(() => extractRelationId(initialData?.aluno));
+	const [orientadorId, setOrientadorId] = useState(() =>
+		extractRelationId(initialData?.orientador ?? initialData?.professor)
+	);
+	const [coorientadorId, setCoorientadorId] = useState(() => extractRelationId(initialData?.coorientador));
+	const [presidenteId, setPresidenteId] = useState(() => extractRelationId(initialData?.presidente));
+	const [primeiroMembroId, setPrimeiroMembroId] = useState(() => extractRelationId(initialData?.primeiro_membro));
+	const [segundoMembroId, setSegundoMembroId] = useState(() => extractRelationId(initialData?.segundo_membro));
+	const [status, setStatus] = useState(() => String(initialData?.status ?? "0"));
 	const [pdfFile, setPdfFile] = useState(null);
 	const [fileError, setFileError] = useState(null);
+	const [validatingFile, setValidatingFile] = useState(false);
 
 	// Carrega alunos e professores para preencher os relacionamentos exigidos pelo modelo TCC
 	useEffect(() => {
 		let active = true;
 
 		async function loadOptions() {
-			setLoadingOptions(true);
-			setOptionsError(null);
 			const result = await fetchTccFormOptions();
-
 			if (!active) return;
+
 			if (result.error) {
 				setOptionsError(result.error);
 			} else {
@@ -84,34 +102,48 @@ export default function TccForm({
 		};
 	}, []);
 
-	// Valida no cliente se o arquivo selecionado possui MIME type ou extensão .pdf
-	const handleFileChange = (event) => {
+	// Valida MIME type, extensão .pdf e cabeçalho %PDF- bloqueando arquivos inválidos
+	async function handleFileChange(event) {
 		setFileError(null);
-		const file = event.target.files?.[0] || null;
+		const input = event.target;
+		const file = input.files?.[0] || null;
 
 		if (!file) {
 			setPdfFile(null);
 			return;
 		}
 
-		const isPdfMime = file.type === "application/pdf";
+		setValidatingFile(true);
+		let hasValidHeader;
+		try {
+			hasValidHeader = await hasPdfHeader(file);
+		} catch {
+			setPdfFile(null);
+			setFileError("Não foi possível ler o arquivo selecionado.");
+			input.value = "";
+			setValidatingFile(false);
+			return;
+		}
+		setValidatingFile(false);
+
+		const isPdfMime = !file.type || file.type.toLowerCase() === "application/pdf";
 		const isPdfExtension = file.name.toLowerCase().endsWith(".pdf");
 
-		// Rejeita arquivos que não sejam PDF antes de montar o FormData
-		if (!isPdfMime && !isPdfExtension) {
+		// Bloqueia o upload imediatamente se o arquivo não for um PDF autêntico
+		if (!isPdfMime || !isPdfExtension || !hasValidHeader) {
 			setPdfFile(null);
-			setFileError("Arquivo inválido: selecione apenas um arquivo PDF (.pdf).");
-			event.target.value = "";
+			setFileError("Upload bloqueado: o arquivo selecionado não é um PDF (.pdf) válido.");
+			input.value = "";
 			return;
 		}
 
 		setPdfFile(file);
-	};
+	}
 
-	// Monta todos os campos exigidos pelo TCCSerializer e envia ao componente pai
-	const handleSubmit = async (event) => {
+	// Monta os campos do TCC e envia os dados (e eventual PDF) ao componente pai
+	async function handleSubmit(event) {
 		event.preventDefault();
-		if (submitting || fileError) return;
+		if (submitting || validatingFile || fileError) return;
 
 		const payload = {
 			titulo: titulo.trim(),
@@ -130,7 +162,9 @@ export default function TccForm({
 		};
 
 		await onSubmit?.(payload, pdfFile);
-	};
+	}
+
+	const existingPdfUrl = initialData ? getPdfUrl(initialData) : null;
 
 	return (
 		<form
@@ -394,7 +428,7 @@ export default function TccForm({
 
 				<div className="col-12 col-sm-6 col-md-3">
 					<label htmlFor="tcc-status" className="form-label fw-semibold">
-						Status inicial
+						Status
 					</label>
 					<select
 						id="tcc-status"
@@ -421,11 +455,15 @@ export default function TccForm({
 						accept="application/pdf,.pdf"
 						className={`form-control ${fileError ? "is-invalid" : ""}`}
 						onChange={handleFileChange}
-						disabled={submitting}
+						disabled={submitting || validatingFile}
 					/>
 					<div className="form-text">
 						Envio via <code>multipart/form-data</code> (<code>FormData</code>). Apenas arquivos <strong>.pdf</strong>.
 					</div>
+
+					{validatingFile && (
+						<div className="small text-body-secondary mt-1">Validando arquivo PDF...</div>
+					)}
 
 					{fileError && (
 						<div className="invalid-feedback d-block" role="alert">
@@ -437,7 +475,16 @@ export default function TccForm({
 					{!fileError && pdfFile && (
 						<div className="small text-success mt-1">
 							<i className="fa-solid fa-file-pdf me-1" aria-hidden="true" />
-							Arquivo selecionado: <strong>{pdfFile.name}</strong>
+							Arquivo PDF válido selecionado: <strong>{pdfFile.name}</strong>
+						</div>
+					)}
+
+					{!pdfFile && !fileError && existingPdfUrl && (
+						<div className="small mt-1">
+							<a href={existingPdfUrl} target="_blank" rel="noopener noreferrer">
+								<i className="fa-solid fa-file-pdf me-1 text-danger" aria-hidden="true" />
+								Visualizar PDF atual anexado
+							</a>
 						</div>
 					)}
 				</div>
@@ -450,7 +497,7 @@ export default function TccForm({
 				<button
 					type="submit"
 					className="btn btn-primary"
-					disabled={submitting || Boolean(fileError)}
+					disabled={submitting || validatingFile || Boolean(fileError)}
 				>
 					{submitting ? (
 						<>
@@ -460,7 +507,7 @@ export default function TccForm({
 					) : (
 						<>
 							<i className="fa-solid fa-floppy-disk me-1" aria-hidden="true" />
-							Salvar TCC
+							{submitLabel}
 						</>
 					)}
 				</button>
