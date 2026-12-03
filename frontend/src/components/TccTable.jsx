@@ -5,7 +5,8 @@ import { TCC_STATUS_OPTIONS, getTccStatusMeta } from "@/lib/tccStatus";
 import { getPdfUrl } from "@/services/tccService";
 
 // Resolve nome exibível mesmo quando o serializer retorna objeto aninhado ou ID simples
-function resolveEntityLabel(value, fallback = "—") {
+function resolveEntityLabel(value, resolvedName, fallback = "—") {
+	if (resolvedName) return resolvedName;
 	if (!value) return fallback;
 	if (typeof value === "object") {
 		return value.nome || value.titulo || value.name || `ID #${value.id ?? "?"}`;
@@ -45,8 +46,8 @@ export default function TccTable({ tccs = [], onQuickStatusChange, updatingId = 
 											{tcc.titulo || tcc.title || `TCC #${tcc.id}`}
 										</Link>
 									</td>
-									<td>{resolveEntityLabel(tcc.aluno)}</td>
-									<td>{resolveEntityLabel(tcc.orientador || tcc.professor)}</td>
+									<td>{resolveEntityLabel(tcc.aluno, tcc.aluno_nome)}</td>
+									<td>{resolveEntityLabel(tcc.orientador || tcc.professor, tcc.orientador_nome)}</td>
 									<td>
 										<div className="d-flex flex-column gap-1" style={{ minWidth: "160px" }}>
 											<span className={`badge ${statusMeta.badgeClass} align-self-start`}>

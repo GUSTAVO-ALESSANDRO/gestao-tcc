@@ -187,12 +187,13 @@ O primeiro comando analisa o código com ESLint; o segundo gera a versão de pro
 | Cursos | Listagem, busca por nome, sigla ou código e detalhes. |
 | Departamentos | Listagem, busca por nome ou sigla, filtro por unidade acadêmica e detalhes. |
 | Unidades acadêmicas | Listagem, busca por nome ou sigla e detalhes. |
-| Dashboard | Total de TCCs, gráficos por status e orientador e atualização dos dados. |
+| TCCs | Listagem e busca por título, aluno, orientador ou curso; cadastro e edição; alteração de status; upload, visualização e download de PDF. |
+| Dashboard | Total de TCCs, indicadores por status e gráficos por status, orientador, curso e tipo. |
 | Interface geral | Página inicial com atalhos, navegação responsiva e alternância entre tema claro e escuro com persistência local. |
 
-As consultas de alunos, professores, cursos, departamentos e unidades acadêmicas incluem quantidade de resultados e estados de carregamento, erro, lista vazia e registro inexistente.
+As telas de consulta incluem busca, paginação, ordenação e estados de carregamento, erro e lista vazia. As telas de detalhes tratam registros inexistentes.
 
-Cursos e departamentos também são consultados como informações relacionadas nas telas de alunos e professores.
+Cursos e departamentos também são consultados como informações relacionadas nas telas de alunos e professores. O formulário de TCC valida o arquivo selecionado como PDF antes de enviá-lo como `multipart/form-data`.
 
 ## Estrutura e arquitetura
 
@@ -214,7 +215,6 @@ gestao-tcc/
 │   ├── manage.py
 │   ├── load.py
 │   └── requirements.txt
-├── docs/                  # Documentação complementar
 ├── LICENSE
 └── README.md
 ```
