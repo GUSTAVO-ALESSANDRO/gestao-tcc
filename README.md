@@ -31,6 +31,24 @@ O SQLite armazena os dados em um arquivo local e dispensa a instalação de um s
 
 ## Instalação e execução
 
+### Configuração do ambiente
+
+As configurações dos dois aplicativos ficam no arquivo `.env` da raiz do repositório. Se ele ainda não existir, crie-o a partir do exemplo:
+
+Linux/macOS:
+
+```bash
+cp .env.example .env
+```
+
+Windows (PowerShell):
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Defina em `DJANGO_SECRET_KEY` uma chave aleatória e exclusiva para o ambiente local. Não compartilhe nem versione o arquivo `.env`; ele já é ignorado pelo Git. O backend lê esse arquivo ao iniciar, e o Next.js usa `NEXT_PUBLIC_API_URL` para localizar a API.
+
 ### Instalação inicial
 
 Clone o repositório do grupo e entre na pasta do projeto:
@@ -77,38 +95,7 @@ Com o ambiente virtual ativo, instale as dependências:
 python -m pip install -r requirements.txt
 ```
 
-Crie uma chave aleatória para este ambiente local. Execute o comando uma única vez, dentro de `backend`:
-
-```bash
-python -c "import secrets; from pathlib import Path; Path('.secret_key').open('x').write(secrets.token_urlsafe(64))"
-```
-
-O arquivo `.secret_key` é ignorado pelo Git. Guarde a chave em segurança e não a compartilhe. O comando não sobrescreve um arquivo existente.
-
-Configure as variáveis no terminal do backend. No Linux/macOS:
-
-```bash
-export DJANGO_SECRET_KEY="$(cat .secret_key)"
-export DJANGO_DEBUG=true
-```
-
-No Windows (PowerShell):
-
-```powershell
-$env:DJANGO_SECRET_KEY = Get-Content -Raw .secret_key
-$env:DJANGO_DEBUG = "true"
-```
-
-No Windows (Prompt de Comando):
-
-```bat
-set /p DJANGO_SECRET_KEY=<.secret_key
-set DJANGO_DEBUG=true
-```
-
-As variáveis valem para o terminal atual; configure-as novamente ao abrir outro terminal para o backend. `DJANGO_DEBUG` é desativado por padrão. A configuração explícita para desenvolvimento permite ao Django servir os arquivos do Admin e os PDFs locais. Em produção, mantenha o modo de depuração desativado e configure um servidor apropriado para arquivos estáticos e de mídia.
-
-Por padrão, o backend aceita os hosts locais e permite acesso do frontend em `localhost:3000` e `127.0.0.1:3000`. Para outros ambientes, configure `DJANGO_ALLOWED_HOSTS` e `DJANGO_CORS_ALLOWED_ORIGINS` como listas separadas por vírgulas, com os hosts e as origens necessários.
+`DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS` e `DJANGO_CORS_ALLOWED_ORIGINS` também são lidos do `.env` na raiz. Os valores do exemplo habilitam o desenvolvimento local. Em produção, mantenha o modo de depuração desativado e configure hosts e origens adequados.
 
 Aplique as migrações existentes e carregue os dados iniciais:
 
@@ -140,25 +127,13 @@ Se o segundo terminal já estiver na raiz `gestao-tcc`, utilize apenas `cd front
 
 Crie o arquivo de configuração local a partir do exemplo:
 
-Linux/macOS:
-
-```bash
-cp .env.example .env.local
-```
-
-Windows (PowerShell ou Prompt de Comando):
-
-```powershell
-copy .env.example .env.local
-```
-
-Confira se `.env.local` contém a URL do backend:
+Confira se `.env` na raiz contém a URL do backend:
 
 ```dotenv
 NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api
 ```
 
-Inicie o frontend:
+Inicie o frontend. O Next.js carrega a configuração do `.env` na raiz automaticamente:
 
 ```bash
 npm run dev
@@ -166,19 +141,20 @@ npm run dev
 
 Acesse o sistema em [http://localhost:3000](http://localhost:3000).
 
-**Os dois servidores precisam permanecer em execução simultaneamente.** Para encerrar cada um, pressione `Ctrl+C` no respectivo terminal. Se alterar `.env.local`, reinicie o frontend.
+**Os dois servidores precisam permanecer em execução simultaneamente.** Para encerrar cada um, pressione `Ctrl+C` no respectivo terminal. Se alterar `.env`, reinicie os dois servidores.
 
 ### Execuções posteriores
 
 Não é necessário reinstalar as dependências nem carregar novamente os dados iniciais. Partindo da raiz do projeto, abra dois terminais.
 
-No primeiro, entre no backend:
+No primeiro, entre no backend e ative o ambiente virtual:
 
 ```bash
 cd backend
+.\venv\Scripts\Activate.ps1
 ```
 
-Ative o ambiente virtual e configure `DJANGO_SECRET_KEY` e `DJANGO_DEBUG` com os comandos correspondentes ao seu terminal, apresentados na instalação inicial. Em seguida, execute:
+O caminho de ativação acima é para PowerShell no Windows; use o comando de ativação apropriado ao seu terminal, conforme a instalação inicial. Não é necessário exportar variáveis manualmente: o Django lê o `.env` na raiz. Execute:
 
 ```bash
 python manage.py runserver
@@ -219,6 +195,8 @@ As páginas próprias de TCCs, cursos, departamentos e unidades acadêmicas aind
 
 ```text
 gestao-tcc/
+├── .env.example         # Configuração de exemplo para os dois aplicativos
+├── .gitignore
 ├── frontend/
 │   ├── src/
 │   │   ├── app/           # Páginas e rotas
@@ -226,7 +204,6 @@ gestao-tcc/
 │   │   ├── services/      # Consultas à API por funcionalidade
 │   │   └── lib/           # Cliente Axios compartilhado
 │   ├── public/            # Arquivos estáticos
-│   ├── .env.example
 │   └── package.json
 ├── backend/
 │   ├── core/              # Modelos, serializers, views e migrações
@@ -241,7 +218,7 @@ gestao-tcc/
 
 O frontend e o backend são aplicações separadas. O Next.js organiza as páginas em `app`, os elementos reutilizáveis em `components` e as consultas em `services`. Os serviços utilizam o cliente Axios de `lib/apiClient.js` para enviar requisições HTTP à API REST e receber dados em JSON.
 
-O Django fornece os endpoints e acessa o banco SQLite. A URL usada pelo frontend é definida em `.env.local`.
+O Django fornece os endpoints e acessa o banco SQLite. Ambos os aplicativos carregam suas configurações do `.env` na raiz.
 
 ## Créditos e referências
 
