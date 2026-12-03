@@ -1,0 +1,5 @@
+.navbar { background: var(--surface) !important; border-color: var(--border) !important; }
+.brand { color: var(--text) !important; font-size: 1rem; letter-spacing: -.02em; white-space: nowrap; }
+.navLink { color: var(--muted) !important; padding: .5rem .6rem !important; border-radius: 4px; font-size: .875rem; font-weight: 600; transition: background-color .15s, color .15s; }
+.navLink:hover, .navLinkActive { background: var(--hover); color: var(--accent) !important; }
+.themeButton { min-width: 38px; min-height: 38px; }

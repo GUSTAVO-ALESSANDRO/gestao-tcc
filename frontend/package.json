@@ -1,0 +1,25 @@
+{
+  "name": "temp-next",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "axios": "^1.21.1",
+    "bootstrap": "^5.3.9",
+    "chart.js": "^4.6.2",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-chartjs-2": "^6.0.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6"
+  }
+}

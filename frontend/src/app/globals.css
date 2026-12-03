@@ -1,0 +1,37 @@
+:root, [data-bs-theme="light"] {
+  --surface: #fff; --canvas: #f5f6f8; --text: #20252b; --muted: #596579;
+  --border: #dde2e8; --accent: #285780; --hover: #f0f4f8;
+  --accent-contrast: #fff; --accent-hover: #1f4669;
+  --success: #397c5c; --success-soft: #e8f4ec; --success-text: #235b3d;
+  --danger: #b44d51; --danger-soft: #fbecee; --danger-text: #90343a;
+  --warning: #ba8a24; --warning-soft: #fff5d9; --warning-text: #775500;
+  --pending: #b76632; --pending-soft: #fff0e5; --pending-text: #88451e;
+  --info: #447ba6; --info-soft: #e8f1f8; --info-text: #285780;
+  --neutral: #687585; --neutral-soft: #eef1f4; --neutral-text: #485463;
+  --bs-body-bg: var(--canvas); --bs-body-color: var(--text);
+  --bs-secondary-color: var(--muted); --bs-border-color: var(--border);
+  --bs-tertiary-bg: var(--surface); --bs-primary: var(--accent); --bs-primary-rgb: 40, 87, 128;
+}
+[data-bs-theme="dark"] {
+  --surface: #20242a; --canvas: #15181c; --text: #e8ebef; --muted: #b4bec9;
+  --border: #343a43; --accent: #8ab4dc; --hover: #292f37;
+  --accent-contrast: #15181c; --accent-hover: #a5c7e7;
+  --success: #79c49a; --success-soft: #203b2d; --success-text: #a6dfb9;
+  --danger: #e09396; --danger-soft: #482b30; --danger-text: #f2b7ba;
+  --warning: #e1ba64; --warning-soft: #44391e; --warning-text: #f1d38e;
+  --pending: #e4a478; --pending-soft: #493326; --pending-text: #f0c09e;
+  --info: #8ab4dc; --info-soft: #263c50; --info-text: #bad9f1;
+  --neutral: #a0aab5; --neutral-soft: #303841; --neutral-text: #cbd3dc;
+  --bs-body-bg: var(--canvas); --bs-body-color: var(--text);
+  --bs-secondary-color: var(--muted); --bs-border-color: var(--border);
+  --bs-tertiary-bg: var(--surface); --bs-primary: var(--accent); --bs-primary-rgb: 138, 180, 220;
+}
+html { height: 100%; }
+html, body { max-width: 100%; overflow-x: hidden; }
+body { min-height: 100%; font-family: Arial, Helvetica, sans-serif; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.btn { border-radius: 4px; font-weight: 600; }
+.btn-primary { --bs-btn-color: var(--accent-contrast); --bs-btn-bg: var(--accent); --bs-btn-border-color: var(--accent); --bs-btn-hover-color: var(--accent-contrast); --bs-btn-hover-bg: var(--accent-hover); --bs-btn-hover-border-color: var(--accent-hover); --bs-btn-active-color: var(--accent-contrast); --bs-btn-active-bg: var(--accent-hover); --bs-btn-active-border-color: var(--accent-hover); --bs-btn-disabled-color: var(--accent-contrast); --bs-btn-disabled-bg: var(--accent); --bs-btn-disabled-border-color: var(--accent); }
+.btn-outline-primary, .btn-outline-secondary { --bs-btn-color: var(--accent); --bs-btn-border-color: var(--accent); --bs-btn-hover-color: var(--accent-contrast); --bs-btn-hover-bg: var(--accent); --bs-btn-hover-border-color: var(--accent); --bs-btn-active-color: var(--accent-contrast); --bs-btn-active-bg: var(--accent); --bs-btn-active-border-color: var(--accent); --bs-btn-disabled-color: var(--accent); --bs-btn-disabled-border-color: var(--accent); }

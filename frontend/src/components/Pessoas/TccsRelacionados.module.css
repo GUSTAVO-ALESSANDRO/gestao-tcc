@@ -1,0 +1,12 @@
+.section { margin-top: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.section h2 { font-size: 1rem; font-weight: 700; margin: 0; padding: 1.15rem 1.5rem; }
+.indicators { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--border); }
+.indicators > div { padding: 1rem 1.5rem; border-right: 1px solid var(--border); }
+.indicators > div:last-child { border-right: 0; }
+.indicators span { display: block; color: var(--muted); font-size: .8rem; }
+.indicators strong { display: block; margin-top: .25rem; font-size: 1.35rem; }
+.section :global(.table-responsive) { border-top: 1px solid var(--border); }
+@media (max-width: 575px) {
+    .indicators > div { padding: .8rem; }
+    .indicators span { font-size: .7rem; }
+}

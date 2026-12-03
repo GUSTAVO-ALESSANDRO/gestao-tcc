@@ -1,0 +1,18 @@
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 1.5rem; }
+.metric { padding: 1.1rem 1.4rem 1.25rem; border-right: 1px solid var(--border); border-top: 4px solid var(--neutral); }
+.success { border-top-color: var(--success); }
+.warning { border-top-color: var(--warning); }
+.info { border-top-color: var(--info); }
+.danger { border-top-color: var(--danger); }
+.neutral { border-top-color: var(--neutral); }
+.metric:last-child { border-right: 0; }
+.metric span { display: block; color: var(--muted); font-size: .8rem; font-weight: 600; line-height: 1.3; }
+.metric strong { display: block; color: var(--text); font-size: 2rem; margin-top: .55rem; line-height: 1.2; }
+.chart { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; height: 100%; display: flex; flex-direction: column; }
+.chartHeader { padding: 1.1rem 1.25rem; border-bottom: 1px solid var(--border); }
+.chartHeader h2 { font-size: 1rem; font-weight: 700; margin: 0; }
+.chartBody { padding: 1.25rem; flex: 1; }
+.chartCanvas { position: relative; height: 380px; min-width: 0; }
+.chartEmpty { color: var(--muted); min-height: 380px; display: grid; place-items: center; text-align: center; margin: 0; }
+@media (max-width: 767px) { .metric { border-bottom: 1px solid var(--border); } }
+
