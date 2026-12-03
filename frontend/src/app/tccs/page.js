@@ -6,6 +6,7 @@ import { fetchTccs, updateTccStatus } from "@/services/tccService";
 import { getTccStatusMeta } from "@/lib/tccStatus";
 import TccFilters from "@/components/TccFilters";
 import TccTable from "@/components/TccTable";
+import Pagination from "@/components/ui/Pagination";
 
 // Remove acentos e normaliza para minúsculas para comparar termos de forma equivalente
 function normalizeText(value) {
@@ -51,13 +52,17 @@ export default function TccsPage() {
 	const [error, setError] = useState(null);
 	const [feedback, setFeedback] = useState(null);
 	const [search, setSearch] = useState("");
+	const [searchTerm, setSearchTerm] = useState("");
 	const [statusFilter, setStatusFilter] = useState("all");
 	const [updatingId, setUpdatingId] = useState(null);
+	const [page, setPage] = useState(1);
+	const [pageSize, setPageSize] = useState(10);
 
 	// Carrega a lista de TCCs a partir da API Django REST
 	async function loadTccs() {
 		setLoading(true);
 		setError(null);
+		setPage(1);
 		const result = await fetchTccs();
 
 		if (result.error) {
@@ -115,12 +120,20 @@ export default function TccsPage() {
 	// Restaura busca textual e filtro de status para o estado inicial
 	function handleClearFilters() {
 		setSearch("");
+		setSearchTerm("");
 		setStatusFilter("all");
+		setPage(1);
+	}
+
+	function handleSearch(event) {
+		event.preventDefault();
+		setSearchTerm(search.trim());
+		setPage(1);
 	}
 
 	// Filtra os TCCs carregados ignorando acentos e diferenças de caixa
 	const filteredTccs = useMemo(() => {
-		const normalizedTerm = normalizeText(search);
+		const normalizedTerm = normalizeText(searchTerm);
 
 		return tccs.filter((tcc) => {
 			const statusMeta = getTccStatusMeta(tcc.status);
@@ -128,7 +141,12 @@ export default function TccsPage() {
 			const matchesSearch = !normalizedTerm || buildSearchableText(tcc).includes(normalizedTerm);
 			return matchesStatus && matchesSearch;
 		});
-	}, [tccs, search, statusFilter]);
+	}, [tccs, searchTerm, statusFilter]);
+
+	const visibleTccs = useMemo(() => {
+		if (pageSize === "all") return filteredTccs;
+		return filteredTccs.slice((page - 1) * pageSize, page * pageSize);
+	}, [filteredTccs, page, pageSize]);
 
 	return (
 		<main className="container py-4 py-md-5">
@@ -171,9 +189,14 @@ export default function TccsPage() {
 
 			<TccFilters
 				search={search}
+				searchTerm={searchTerm}
 				onSearchChange={setSearch}
+				onSearchSubmit={handleSearch}
 				statusFilter={statusFilter}
-				onStatusFilterChange={setStatusFilter}
+				onStatusFilterChange={(value) => {
+					setStatusFilter(value);
+					setPage(1);
+				}}
 				onClear={handleClearFilters}
 			/>
 
@@ -223,13 +246,24 @@ export default function TccsPage() {
 				<>
 					<div className="d-flex justify-content-between align-items-center mb-2 small text-body-secondary">
 						<span>
-							Exibindo <strong>{filteredTccs.length}</strong> de <strong>{tccs.length}</strong> TCC(s)
+							Total encontrado: <strong>{filteredTccs.length}</strong> TCC(s)
 						</span>
 					</div>
 					<TccTable
-						tccs={filteredTccs}
+						tccs={visibleTccs}
 						onQuickStatusChange={handleQuickStatusChange}
 						updatingId={updatingId}
+					/>
+					<Pagination
+						total={filteredTccs.length}
+						page={page}
+						pageSize={pageSize}
+						onPageChange={setPage}
+						onPageSizeChange={(value) => {
+							setPageSize(value);
+							setPage(1);
+						}}
+						itemLabel="TCC(s)"
 					/>
 				</>
 			)}
