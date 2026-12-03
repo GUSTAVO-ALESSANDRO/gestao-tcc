@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { TCC_STATUS_OPTIONS, getTccStatusMeta } from "@/lib/tccStatus";
@@ -11,14 +11,32 @@ const KNOWN_DISPLAY_KEYS = new Set([
 	"titulo",
 	"title",
 	"aluno",
+	"aluno_nome",
 	"orientador",
+	"orientador_nome",
 	"professor",
 	"curso",
+	"curso_nome",
+	"coorientador",
+	"coorientador_nome",
+	"presidente",
+	"presidente_nome",
+	"primeiro_membro",
+	"primeiro_membro_nome",
+	"segundo_membro",
+	"segundo_membro_nome",
 	"status",
+	"status_display",
 	"arquivo",
 	"pdf",
 	"arquivo_pdf",
 	"resumo",
+	"palavras_chave",
+	"tipo",
+	"tipo_display",
+	"idioma",
+	"idioma_display",
+	"semestre_letivo_defesa",
 ]);
 
 // Formata valores simples ou objetos aninhados para exibição na tela de detalhe
@@ -38,11 +56,8 @@ function formatExtraLabel(key) {
 		.replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-// Renderiza a tela de detalhe de um TCC por ID e a seção dedicada de alteração de status
-export default function TccDetailPage() {
-	const params = useParams();
-	const id = params?.id;
-
+// Renderiza o conteúdo do detalhe do TCC e o formulário de alteração de status
+function TccDetailContent({ id }) {
 	const [tcc, setTcc] = useState(null);
 	const [selectedStatus, setSelectedStatus] = useState("0");
 	const [loading, setLoading] = useState(true);
@@ -52,7 +67,7 @@ export default function TccDetailPage() {
 	const [statusFeedback, setStatusFeedback] = useState(null);
 
 	// Busca os dados do TCC pelo ID e trata respostas 404 ou falhas de conexão
-	const loadTccDetail = async () => {
+	async function loadTccDetail() {
 		if (!id) return;
 		setLoading(true);
 		setError(null);
@@ -61,7 +76,6 @@ export default function TccDetailPage() {
 		const result = await fetchTccById(id);
 
 		if (result.error) {
-			// Identifica registro inexistente quando a mensagem ou status indica 404
 			const isNotFound =
 				result.error.includes("404") || result.error.toLowerCase().includes("não encontrado");
 			setNotFound(isNotFound);
@@ -73,14 +87,39 @@ export default function TccDetailPage() {
 		}
 
 		setLoading(false);
-	};
+	}
 
+	// Carrega o detalhe quando o parâmetro id muda sem disparar setState síncrono na montagem
 	useEffect(() => {
-		loadTccDetail();
+		if (!id) return;
+		let active = true;
+
+		async function fetchDetail() {
+			const result = await fetchTccById(id);
+			if (!active) return;
+
+			if (result.error) {
+				const isNotFound =
+					result.error.includes("404") || result.error.toLowerCase().includes("não encontrado");
+				setNotFound(isNotFound);
+				setError(isNotFound ? `TCC #${id} não encontrado.` : result.error);
+			} else if (result.data) {
+				setTcc(result.data);
+				const statusMeta = getTccStatusMeta(result.data.status);
+				setSelectedStatus(String(statusMeta.value ?? 0));
+			}
+
+			setLoading(false);
+		}
+
+		fetchDetail();
+		return () => {
+			active = false;
+		};
 	}, [id]);
 
 	// Envia o novo status para a API e atualiza o badge e os dados exibidos na tela
-	const handleStatusSubmit = async (event) => {
+	async function handleStatusSubmit(event) {
 		event.preventDefault();
 		if (!id || savingStatus) return;
 
@@ -93,7 +132,6 @@ export default function TccDetailPage() {
 		if (result.error) {
 			setStatusFeedback({ type: "danger", message: result.error });
 		} else {
-			// Mescla resposta do backend para manter o badge e os demais campos sincronizados
 			setTcc((prev) => ({ ...(prev || {}), ...(result.data || {}), status: numericStatus }));
 			const updatedMeta = getTccStatusMeta(numericStatus);
 			setStatusFeedback({
@@ -103,7 +141,7 @@ export default function TccDetailPage() {
 		}
 
 		setSavingStatus(false);
-	};
+	}
 
 	const statusMeta = getTccStatusMeta(tcc?.status);
 	const pdfUrl = tcc ? getPdfUrl(tcc) : null;
@@ -128,6 +166,12 @@ export default function TccDetailPage() {
 						<i className="fa-solid fa-arrow-left me-1" aria-hidden="true" />
 						Voltar para TCCs
 					</Link>
+					{id && (
+						<Link href={`/tccs/${id}/editar`} className="btn btn-outline-primary">
+							<i className="fa-solid fa-pen me-1" aria-hidden="true" />
+							Editar TCC / PDF
+						</Link>
+					)}
 				</div>
 			</div>
 
@@ -181,13 +225,25 @@ export default function TccDetailPage() {
 									<dd className="col-sm-8 fw-semibold">{formatFieldValue(tcc.titulo || tcc.title)}</dd>
 
 									<dt className="col-sm-4 text-body-secondary">Aluno</dt>
-									<dd className="col-sm-8">{formatFieldValue(tcc.aluno)}</dd>
+									<dd className="col-sm-8">{formatFieldValue(tcc.aluno_nome || tcc.aluno)}</dd>
 
 									<dt className="col-sm-4 text-body-secondary">Orientador</dt>
-									<dd className="col-sm-8">{formatFieldValue(tcc.orientador || tcc.professor)}</dd>
+									<dd className="col-sm-8">{formatFieldValue(tcc.orientador_nome || tcc.orientador || tcc.professor)}</dd>
 
 									<dt className="col-sm-4 text-body-secondary">Curso</dt>
-									<dd className="col-sm-8">{formatFieldValue(tcc.curso)}</dd>
+									<dd className="col-sm-8">{formatFieldValue(tcc.curso_nome || tcc.curso)}</dd>
+
+									<dt className="col-sm-4 text-body-secondary">Coorientador</dt>
+									<dd className="col-sm-8">{formatFieldValue(tcc.coorientador_nome || tcc.coorientador)}</dd>
+
+									<dt className="col-sm-4 text-body-secondary">Presidente da banca</dt>
+									<dd className="col-sm-8">{formatFieldValue(tcc.presidente_nome || tcc.presidente)}</dd>
+
+									<dt className="col-sm-4 text-body-secondary">Primeiro membro</dt>
+									<dd className="col-sm-8">{formatFieldValue(tcc.primeiro_membro_nome || tcc.primeiro_membro)}</dd>
+
+									<dt className="col-sm-4 text-body-secondary">Segundo membro</dt>
+									<dd className="col-sm-8">{formatFieldValue(tcc.segundo_membro_nome || tcc.segundo_membro)}</dd>
 
 									<dt className="col-sm-4 text-body-secondary">Status atual</dt>
 									<dd className="col-sm-8">
@@ -196,6 +252,18 @@ export default function TccDetailPage() {
 											{statusMeta.value} - {statusMeta.label}
 										</span>
 									</dd>
+
+									<dt className="col-sm-4 text-body-secondary">Tipo</dt>
+									<dd className="col-sm-8">{formatFieldValue(tcc.tipo_display || tcc.tipo)}</dd>
+
+									<dt className="col-sm-4 text-body-secondary">Idioma</dt>
+									<dd className="col-sm-8">{formatFieldValue(tcc.idioma_display || tcc.idioma)}</dd>
+
+									<dt className="col-sm-4 text-body-secondary">Palavras-chave</dt>
+									<dd className="col-sm-8">{formatFieldValue(tcc.palavras_chave)}</dd>
+
+									<dt className="col-sm-4 text-body-secondary">Semestre da defesa</dt>
+									<dd className="col-sm-8">{formatFieldValue(tcc.semestre_letivo_defesa)}</dd>
 
 									{tcc.resumo && (
 										<>
@@ -292,5 +360,26 @@ export default function TccDetailPage() {
 				</div>
 			)}
 		</main>
+	);
+}
+
+function TccDetailRoute() {
+	const params = useParams();
+	const id = params?.id;
+	return <TccDetailContent key={id} id={id} />;
+}
+
+// Envolve a página dinâmica em Suspense para compatibilidade com o build do Next.js
+export default function TccDetailPage() {
+	return (
+		<Suspense
+			fallback={
+				<main className="container py-4 py-md-5" role="status">
+					<p className="text-body-secondary mb-0">Carregando...</p>
+				</main>
+			}
+		>
+			<TccDetailRoute />
+		</Suspense>
 	);
 }
