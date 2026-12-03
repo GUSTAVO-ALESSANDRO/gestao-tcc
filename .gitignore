@@ -57,7 +57,8 @@ __pycache__/
 backend/media/
 backend/staticfiles/
 
-# Variáveis de ambiente
+# Variáveis de ambiente e chave local do Django
+.secret_key
 .env
 .env.*
 !.env.example

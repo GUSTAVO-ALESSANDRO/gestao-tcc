@@ -71,10 +71,48 @@ Windows (Prompt de Comando):
 venv\Scripts\activate.bat
 ```
 
-Com o ambiente virtual ativo, instale as dependências, aplique as migrações existentes e carregue os dados iniciais:
+Com o ambiente virtual ativo, instale as dependências:
 
 ```bash
 python -m pip install -r requirements.txt
+```
+
+Crie uma chave aleatória para este ambiente local. Execute o comando uma única vez, dentro de `backend`:
+
+```bash
+python -c "import secrets; from pathlib import Path; Path('.secret_key').open('x').write(secrets.token_urlsafe(64))"
+```
+
+O arquivo `.secret_key` é ignorado pelo Git. Guarde a chave em segurança e não a compartilhe. O comando não sobrescreve um arquivo existente.
+
+Configure as variáveis no terminal do backend. No Linux/macOS:
+
+```bash
+export DJANGO_SECRET_KEY="$(cat .secret_key)"
+export DJANGO_DEBUG=true
+```
+
+No Windows (PowerShell):
+
+```powershell
+$env:DJANGO_SECRET_KEY = Get-Content -Raw .secret_key
+$env:DJANGO_DEBUG = "true"
+```
+
+No Windows (Prompt de Comando):
+
+```bat
+set /p DJANGO_SECRET_KEY=<.secret_key
+set DJANGO_DEBUG=true
+```
+
+As variáveis valem para o terminal atual; configure-as novamente ao abrir outro terminal para o backend. `DJANGO_DEBUG` é desativado por padrão. A configuração explícita para desenvolvimento permite ao Django servir os arquivos do Admin e os PDFs locais. Em produção, mantenha o modo de depuração desativado e configure um servidor apropriado para arquivos estáticos e de mídia.
+
+Por padrão, o backend aceita os hosts locais e permite acesso do frontend em `localhost:3000` e `127.0.0.1:3000`. Para outros ambientes, configure `DJANGO_ALLOWED_HOSTS` e `DJANGO_CORS_ALLOWED_ORIGINS` como listas separadas por vírgulas, com os hosts e as origens necessários.
+
+Aplique as migrações existentes e carregue os dados iniciais:
+
+```bash
 python manage.py migrate
 python load.py
 ```
@@ -140,7 +178,7 @@ No primeiro, entre no backend:
 cd backend
 ```
 
-Ative o ambiente virtual com o comando correspondente ao seu sistema, apresentado acima, e execute:
+Ative o ambiente virtual e configure `DJANGO_SECRET_KEY` e `DJANGO_DEBUG` com os comandos correspondentes ao seu terminal, apresentados na instalação inicial. Em seguida, execute:
 
 ```bash
 python manage.py runserver
@@ -207,7 +245,7 @@ O Django fornece os endpoints e acessa o banco SQLite. A URL usada pelo frontend
 
 ## Créditos e referências
 
-O backend foi disponibilizado pelo professor como material acadêmico e **não foi desenvolvido pelos integrantes do grupo**. Ele foi incorporado a este repositório para facilitar a instalação e execução do sistema completo. Seu README e sua licença originais estão preservados em `backend/`.
+O backend foi disponibilizado pelo professor como material acadêmico e **não foi desenvolvido pelos integrantes do grupo**. Ele foi incorporado a este repositório para facilitar a instalação e execução do sistema completo. Seu README e sua licença originais estão preservados em `backend/`. Foram feitas pequenas adaptações de segurança nas configurações: chave e modo de depuração por variáveis de ambiente, além de restrições de hosts e origens CORS.
 
 Referências oficiais da disciplina:
 
