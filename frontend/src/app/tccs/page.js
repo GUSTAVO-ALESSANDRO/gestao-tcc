@@ -7,6 +7,17 @@ import { getTccStatusMeta } from "@/lib/tccStatus";
 import TccFilters from "@/components/TccFilters";
 import TccTable from "@/components/TccTable";
 
+// Remove acentos e normaliza para minúsculas para comparar termos de forma equivalente
+function normalizeText(value) {
+	if (value === null || value === undefined) return "";
+	// Decompõe caracteres acentuados e remove marcas diacríticas antes de colocar em minúsculo
+	return String(value)
+		.normalize("NFD")
+		.replace(/[\u0300-\u036f]/g, "")
+		.toLowerCase()
+		.trim();
+}
+
 // Concatena campos relevantes do TCC para busca textual por título, aluno, orientador ou curso
 function buildSearchableText(tcc) {
 	const extractText = (value) => {
@@ -17,7 +28,7 @@ function buildSearchableText(tcc) {
 		return String(value);
 	};
 
-	return [
+	const rawText = [
 		tcc.id,
 		tcc.titulo,
 		tcc.title,
@@ -26,8 +37,9 @@ function buildSearchableText(tcc) {
 		extractText(tcc.curso),
 	]
 		.filter(Boolean)
-		.join(" ")
-		.toLowerCase();
+		.join(" ");
+
+	return normalizeText(rawText);
 }
 
 // Renderiza a página de listagem, busca e gestão rápida de status dos TCCs
@@ -67,7 +79,6 @@ export default function TccsPage() {
 		if (result.error) {
 			setFeedback({ type: "danger", message: result.error });
 		} else {
-			// Mescla os dados retornados pelo backend garantindo o novo valor de status
 			setTccs((prev) =>
 				prev.map((item) => (item.id === tccId ? { ...item, ...(result.data || {}), status: newStatus } : item))
 			);
@@ -87,14 +98,14 @@ export default function TccsPage() {
 		setStatusFilter("all");
 	};
 
-	// Filtra os TCCs carregados de acordo com o termo de busca e o status selecionado
+	// Filtra os TCCs carregados ignorando acentos e diferenças de caixa
 	const filteredTccs = useMemo(() => {
-		const term = search.trim().toLowerCase();
+		const normalizedTerm = normalizeText(search);
 
 		return tccs.filter((tcc) => {
 			const statusMeta = getTccStatusMeta(tcc.status);
 			const matchesStatus = statusFilter === "all" || String(statusMeta.value) === String(statusFilter);
-			const matchesSearch = !term || buildSearchableText(tcc).includes(term);
+			const matchesSearch = !normalizedTerm || buildSearchableText(tcc).includes(normalizedTerm);
 			return matchesStatus && matchesSearch;
 		});
 	}, [tccs, search, statusFilter]);
