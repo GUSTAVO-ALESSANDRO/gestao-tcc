@@ -9,11 +9,13 @@ import Navbar from "@/components/Navbar/Navbar";
 export default function RootLayout({ children }) {
 	// Carrega o bundle JS do Bootstrap apenas no navegador para evitar erro de SSR
 	useEffect(() => {
-		import("bootstrap/dist/js/bootstrap.bundle.min.js");
+		import("bootstrap/dist/js/bootstrap.bundle.min.js").catch((error) => {
+			console.error("Não foi possível carregar o JavaScript do Bootstrap:", error);
+		});
 	}, []);
 
 	return (
-		<html lang="pt-BR" data-bs-theme="light">
+		<html lang="pt-BR" data-bs-theme="light" data-scroll-behavior="smooth">
 			<head>
 				<title>Gestão de TCCs</title>
 				<meta name="description" content="Sistema de Gestão de Trabalhos de Conclusão de Curso" />

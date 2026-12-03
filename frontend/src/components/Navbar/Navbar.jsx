@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import ThemeToggle from "../ThemeToggle";
 import styles from "./Navbar.module.css";
@@ -18,8 +19,19 @@ const NAV_ITEMS = [
 
 // Renderiza a barra de navegação principal responsiva com destaque da rota atual
 export default function Navbar() {
-	const pathname = usePathname();
+	return (
+		<Suspense fallback={<NavbarView pathname="" />}>
+			<NavbarWithPathname />
+		</Suspense>
+	);
+}
 
+function NavbarWithPathname() {
+	const pathname = usePathname();
+	return <NavbarView pathname={pathname} />;
+}
+
+function NavbarView({ pathname }) {
 	return (
 		<nav className={`navbar navbar-expand-lg bg-body-tertiary border-bottom sticky-top py-2 ${styles.navbar}`}>
 			<div className="container-fluid px-3 px-lg-4">

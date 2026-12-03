@@ -31,7 +31,17 @@ export default function DashboardPage() {
 	};
 
 	useEffect(() => {
-		loadStatistics();
+		let active = true;
+		fetchTccStatistics().then((result) => {
+			if (!active) return;
+			if (result.error) {
+				setError(result.error);
+			} else if (result.data) {
+				setStats(result.data);
+			}
+			setLoading(false);
+		});
+		return () => { active = false; };
 	}, []);
 
 	return (
