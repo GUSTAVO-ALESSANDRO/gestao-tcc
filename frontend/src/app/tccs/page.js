@@ -1,7 +1,218 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { fetchTccs, updateTccStatus } from "@/services/tccService";
+import { getTccStatusMeta } from "@/lib/tccStatus";
+import TccFilters from "@/components/TccFilters";
+import TccTable from "@/components/TccTable";
+
+// Remove acentos e normaliza para minúsculas para comparar termos de forma equivalente
+function normalizeText(value) {
+	if (value === null || value === undefined) return "";
+	// Decompõe caracteres acentuados e remove marcas diacríticas antes de colocar em minúsculo
+	return String(value)
+		.normalize("NFD")
+		.replace(/[\u0300-\u036f]/g, "")
+		.toLowerCase()
+		.trim();
+}
+
+// Concatena campos relevantes do TCC para busca textual por título, aluno, orientador ou curso
+function buildSearchableText(tcc) {
+	const extractText = (value) => {
+		if (!value) return "";
+		if (typeof value === "object") {
+			return `${value.nome || ""} ${value.titulo || ""} ${value.name || ""}`;
+		}
+		return String(value);
+	};
+
+	const rawText = [
+		tcc.id,
+		tcc.titulo,
+		tcc.title,
+		extractText(tcc.aluno),
+		extractText(tcc.orientador || tcc.professor),
+		extractText(tcc.curso),
+	]
+		.filter(Boolean)
+		.join(" ");
+
+	return normalizeText(rawText);
+}
+
+// Renderiza a página de listagem, busca e gestão rápida de status dos TCCs
 export default function TccsPage() {
+	const [tccs, setTccs] = useState([]);
+	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState(null);
+	const [feedback, setFeedback] = useState(null);
+	const [search, setSearch] = useState("");
+	const [statusFilter, setStatusFilter] = useState("all");
+	const [updatingId, setUpdatingId] = useState(null);
+
+	// Carrega a lista de TCCs a partir da API Django REST
+	const loadTccs = async () => {
+		setLoading(true);
+		setError(null);
+		const result = await fetchTccs();
+
+		if (result.error) {
+			setError(result.error);
+		} else {
+			setTccs(result.data);
+		}
+		setLoading(false);
+	};
+
+	useEffect(() => {
+		loadTccs();
+	}, []);
+
+	// Altera o status de um TCC na API e atualiza o estado local com feedback visual
+	const handleQuickStatusChange = async (tccId, newStatus) => {
+		setUpdatingId(tccId);
+		setFeedback(null);
+
+		const result = await updateTccStatus(tccId, newStatus);
+		if (result.error) {
+			setFeedback({ type: "danger", message: result.error });
+		} else {
+			setTccs((prev) =>
+				prev.map((item) => (item.id === tccId ? { ...item, ...(result.data || {}), status: newStatus } : item))
+			);
+			const meta = getTccStatusMeta(newStatus);
+			setFeedback({
+				type: "success",
+				message: `Status do TCC #${tccId} alterado para "${meta.label}".`,
+			});
+		}
+
+		setUpdatingId(null);
+	};
+
+	// Restaura busca textual e filtro de status para o estado inicial
+	const handleClearFilters = () => {
+		setSearch("");
+		setStatusFilter("all");
+	};
+
+	// Filtra os TCCs carregados ignorando acentos e diferenças de caixa
+	const filteredTccs = useMemo(() => {
+		const normalizedTerm = normalizeText(search);
+
+		return tccs.filter((tcc) => {
+			const statusMeta = getTccStatusMeta(tcc.status);
+			const matchesStatus = statusFilter === "all" || String(statusMeta.value) === String(statusFilter);
+			const matchesSearch = !normalizedTerm || buildSearchableText(tcc).includes(normalizedTerm);
+			return matchesStatus && matchesSearch;
+		});
+	}, [tccs, search, statusFilter]);
+
 	return (
-		<main className="container py-4">
-			<h1>TCCs</h1>
+		<main className="container py-4 py-md-5">
+			<div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+				<div>
+					<h1 className="h2 fw-bold mb-1">TCCs</h1>
+					<p className="text-body-secondary mb-0">
+						Consulta, busca, visualização de PDFs e alteração de status dos trabalhos
+					</p>
+				</div>
+
+				<div className="d-flex align-items-center gap-2">
+					<button
+						type="button"
+						onClick={loadTccs}
+						disabled={loading}
+						className="btn btn-outline-secondary"
+					>
+						<i className={`fa-solid fa-rotate-right me-1 ${loading ? "fa-spin" : ""}`} aria-hidden="true" />
+						Recarregar
+					</button>
+					<Link href="/tccs/novo" className="btn btn-primary">
+						<i className="fa-solid fa-plus me-1" aria-hidden="true" />
+						Novo TCC
+					</Link>
+				</div>
+			</div>
+
+			{feedback && (
+				<div className={`alert alert-${feedback.type} alert-dismissible fade show`} role="alert">
+					{feedback.message}
+					<button
+						type="button"
+						className="btn-close"
+						aria-label="Fechar aviso"
+						onClick={() => setFeedback(null)}
+					/>
+				</div>
+			)}
+
+			<TccFilters
+				search={search}
+				onSearchChange={setSearch}
+				statusFilter={statusFilter}
+				onStatusFilterChange={setStatusFilter}
+				onClear={handleClearFilters}
+			/>
+
+			{loading && (
+				<div className="card bg-body-tertiary border p-5 text-center" role="status">
+					<div className="spinner-border text-primary mx-auto mb-3" aria-hidden="true" />
+					<p className="text-body-secondary mb-0">Carregando TCCs...</p>
+				</div>
+			)}
+
+			{!loading && error && (
+				<div className="alert alert-danger d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
+					<span>
+						<i className="fa-solid fa-circle-exclamation me-2" aria-hidden="true" />
+						{error}
+					</span>
+					<button type="button" onClick={loadTccs} className="btn btn-sm btn-danger">
+						Tentar novamente
+					</button>
+				</div>
+			)}
+
+			{!loading && !error && filteredTccs.length === 0 && (
+				<div className="card bg-body-tertiary border p-5 text-center">
+					<i className="fa-solid fa-folder-open fa-2x text-body-secondary mb-3" aria-hidden="true" />
+					<h2 className="h6 fw-bold">Nenhum TCC encontrado</h2>
+					<p className="text-body-secondary small mb-3">
+						{tccs.length === 0
+							? "Ainda não há TCCs cadastrados no sistema."
+							: "Nenhum trabalho corresponde aos filtros aplicados."}
+					</p>
+					<div className="d-flex justify-content-center gap-2">
+						{(search.trim() || statusFilter !== "all") && (
+							<button type="button" onClick={handleClearFilters} className="btn btn-outline-secondary btn-sm">
+								Limpar filtros
+							</button>
+						)}
+						<Link href="/tccs/novo" className="btn btn-primary btn-sm">
+							<i className="fa-solid fa-plus me-1" aria-hidden="true" />
+							Novo TCC
+						</Link>
+					</div>
+				</div>
+			)}
+
+			{!loading && !error && filteredTccs.length > 0 && (
+				<>
+					<div className="d-flex justify-content-between align-items-center mb-2 small text-body-secondary">
+						<span>
+							Exibindo <strong>{filteredTccs.length}</strong> de <strong>{tccs.length}</strong> TCC(s)
+						</span>
+					</div>
+					<TccTable
+						tccs={filteredTccs}
+						onQuickStatusChange={handleQuickStatusChange}
+						updatingId={updatingId}
+					/>
+				</>
+			)}
 		</main>
 	);
 }
