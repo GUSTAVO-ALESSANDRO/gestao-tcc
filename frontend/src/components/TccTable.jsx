@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { TCC_STATUS_OPTIONS, getTccStatusMeta } from "@/lib/tccStatus";
 import { getPdfUrl } from "@/services/tccService";
+import StatusBadge from "@/components/ui/StatusBadge";
+import ui from "@/components/ui/ui.module.css";
 
 // Resolve nome exibível mesmo quando o serializer retorna objeto aninhado ou ID simples
 function resolveEntityLabel(value, resolvedName, fallback = "—") {
@@ -17,9 +19,9 @@ function resolveEntityLabel(value, resolvedName, fallback = "—") {
 // Renderiza a tabela responsiva de TCCs com PDF, ações por ID e alteração rápida de status
 export default function TccTable({ tccs = [], onQuickStatusChange, updatingId = null }) {
 	return (
-		<div className="card bg-body-tertiary border shadow-sm">
+		<div className={ui.tableWrap}>
 			<div className="table-responsive">
-				<table className="table table-hover align-middle mb-0">
+				<table className={`table align-middle mb-0 ${ui.table}`}>
 					<thead>
 						<tr>
 							<th scope="col" style={{ width: "75px" }}>ID</th>
@@ -50,10 +52,7 @@ export default function TccTable({ tccs = [], onQuickStatusChange, updatingId = 
 									<td>{resolveEntityLabel(tcc.orientador || tcc.professor, tcc.orientador_nome)}</td>
 									<td>
 										<div className="d-flex flex-column gap-1" style={{ minWidth: "160px" }}>
-											<span className={`badge ${statusMeta.badgeClass} align-self-start`}>
-												<i className={`fa-solid ${statusMeta.icon} me-1`} aria-hidden="true" />
-												{statusMeta.label}
-											</span>
+											<div className="align-self-start"><StatusBadge status={tcc.status} label={statusMeta.label} /></div>
 											<select
 												className="form-select form-select-sm"
 												aria-label={`Alterar status do TCC ${tcc.id}`}

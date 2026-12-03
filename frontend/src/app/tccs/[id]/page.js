@@ -5,6 +5,11 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { TCC_STATUS_OPTIONS, getTccStatusMeta } from "@/lib/tccStatus";
 import { fetchTccById, getPdfUrl, updateTccStatus } from "@/services/tccService";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
+import StatusBadge from "@/components/ui/StatusBadge";
+import ui from "@/components/ui/ui.module.css";
+import styles from "@/components/TccPages.module.css";
 
 const KNOWN_DISPLAY_KEYS = new Set([
 	"id",
@@ -54,6 +59,14 @@ function formatExtraLabel(key) {
 	return String(key)
 		.replace(/[_-]+/g, " ")
 		.replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function personLink(value, name, route) {
+	const id = Number(typeof value === "object" ? value?.id : value);
+	const label = formatFieldValue(name || value);
+	return Number.isSafeInteger(id) && id > 0
+		? <Link href={`/${route}/${id}`} className={ui.entityLink}>{label}</Link>
+		: label;
 }
 
 // Renderiza o conteúdo do detalhe do TCC e o formulário de alteração de status
@@ -150,18 +163,12 @@ function TccDetailContent({ id }) {
 		: [];
 
 	return (
-		<main className="container py-4 py-md-5">
-			<div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-				<div>
-					<h1 className="h2 fw-bold mb-1">
-						{tcc?.titulo || tcc?.title || `Detalhes do TCC #${id}`}
-					</h1>
-					<p className="text-body-secondary small mb-0">
-						Consulta individual por ID: <code>/tccs/{id}</code>
-					</p>
-				</div>
+		<main className={`${styles.page} container py-4 py-md-5`}>
+			<Breadcrumb items={[{ label: "TCCs", href: "/tccs" }, { label: "Detalhes" }]} />
+			<div className={styles.header}>
+				<PageHeader title={tcc?.titulo || tcc?.title || `TCC #${id}`} eyebrow="Trabalho de conclusão de curso" />
 
-				<div className="d-flex align-items-center gap-2">
+				<div className={styles.actions}>
 					<Link href="/tccs" className="btn btn-outline-secondary">
 						<i className="fa-solid fa-arrow-left me-1" aria-hidden="true" />
 						Voltar para TCCs
@@ -176,7 +183,7 @@ function TccDetailContent({ id }) {
 			</div>
 
 			{loading && (
-				<div className="card bg-body-tertiary border p-5 text-center" role="status">
+				<div className={`${styles.statePanel} text-center`} role="status">
 					<div className="spinner-border text-primary mx-auto mb-3" aria-hidden="true" />
 					<p className="text-body-secondary mb-0">Carregando informações do TCC...</p>
 				</div>
@@ -204,19 +211,13 @@ function TccDetailContent({ id }) {
 			{!loading && !error && tcc && (
 				<div className="row g-4">
 					<div className="col-12 col-lg-8">
-						<div
-							className="card bg-body-tertiary border shadow-sm"
-							style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
-						>
-							<div className="card-header bg-transparent border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
-								<span className="fw-bold">Dados Completos do TCC</span>
-								<span className={`badge ${statusMeta.badgeClass}`}>
-									<i className={`fa-solid ${statusMeta.icon} me-1`} aria-hidden="true" />
-									{statusMeta.label}
-								</span>
+						<div className={styles.detailPanel}>
+							<div className={styles.detailHeader}>
+								<span className="fw-bold">Dados do TCC</span>
+								<StatusBadge status={tcc.status} label={statusMeta.label} />
 							</div>
 
-							<div className="card-body">
+							<div className={styles.detailBody}>
 								<dl className="row mb-0">
 									<dt className="col-sm-4 text-body-secondary">ID</dt>
 									<dd className="col-sm-8 fw-semibold">#{tcc.id}</dd>
@@ -225,16 +226,16 @@ function TccDetailContent({ id }) {
 									<dd className="col-sm-8 fw-semibold">{formatFieldValue(tcc.titulo || tcc.title)}</dd>
 
 									<dt className="col-sm-4 text-body-secondary">Aluno</dt>
-									<dd className="col-sm-8">{formatFieldValue(tcc.aluno_nome || tcc.aluno)}</dd>
+									<dd className="col-sm-8">{personLink(tcc.aluno, tcc.aluno_nome, "alunos")}</dd>
 
 									<dt className="col-sm-4 text-body-secondary">Orientador</dt>
-									<dd className="col-sm-8">{formatFieldValue(tcc.orientador_nome || tcc.orientador || tcc.professor)}</dd>
+									<dd className="col-sm-8">{personLink(tcc.orientador || tcc.professor, tcc.orientador_nome, "professores")}</dd>
 
 									<dt className="col-sm-4 text-body-secondary">Curso</dt>
 									<dd className="col-sm-8">{formatFieldValue(tcc.curso_nome || tcc.curso)}</dd>
 
 									<dt className="col-sm-4 text-body-secondary">Coorientador</dt>
-									<dd className="col-sm-8">{formatFieldValue(tcc.coorientador_nome || tcc.coorientador)}</dd>
+									<dd className="col-sm-8">{personLink(tcc.coorientador, tcc.coorientador_nome, "professores")}</dd>
 
 									<dt className="col-sm-4 text-body-secondary">Presidente da banca</dt>
 									<dd className="col-sm-8">{formatFieldValue(tcc.presidente_nome || tcc.presidente)}</dd>
@@ -247,10 +248,7 @@ function TccDetailContent({ id }) {
 
 									<dt className="col-sm-4 text-body-secondary">Status atual</dt>
 									<dd className="col-sm-8">
-										<span className={`badge ${statusMeta.badgeClass}`}>
-											<i className={`fa-solid ${statusMeta.icon} me-1`} aria-hidden="true" />
-											{statusMeta.value} - {statusMeta.label}
-										</span>
+										<StatusBadge status={tcc.status} label={`${statusMeta.value} - ${statusMeta.label}`} />
 									</dd>
 
 									<dt className="col-sm-4 text-body-secondary">Tipo</dt>
@@ -301,17 +299,14 @@ function TccDetailContent({ id }) {
 					</div>
 
 					<div className="col-12 col-lg-4">
-						<div
-							className="card bg-body-tertiary border shadow-sm"
-							style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
-						>
-							<div className="card-header bg-transparent border-bottom py-3">
+						<div className={styles.detailPanel}>
+							<div className={styles.detailHeader}>
 								<h2 className="h6 fw-bold mb-0">
 									<i className="fa-solid fa-sliders me-2 text-primary" aria-hidden="true" />
 									Alterar Status
 								</h2>
 							</div>
-							<div className="card-body">
+							<div className={styles.detailBody}>
 								<form onSubmit={handleStatusSubmit}>
 									<label htmlFor="tcc-detail-status" className="form-label small fw-semibold">
 										Novo status do TCC

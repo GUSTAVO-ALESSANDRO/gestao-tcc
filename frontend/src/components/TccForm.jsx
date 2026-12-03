@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { TCC_STATUS_OPTIONS } from "@/lib/tccStatus";
 import { fetchTccFormOptions, getPdfUrl } from "@/services/tccService";
+import styles from "@/components/TccPages.module.css";
 
 const TCC_TIPO_OPTIONS = [
 	{ value: "MONOGRAFIA", label: "Monografia" },
@@ -169,8 +170,7 @@ export default function TccForm({
 	return (
 		<form
 			onSubmit={handleSubmit}
-			className="card bg-body-tertiary border shadow-sm p-4"
-			style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
+			className={`${styles.formPanel} p-4`}
 		>
 			{submitError && (
 				<div className="alert alert-danger" role="alert">

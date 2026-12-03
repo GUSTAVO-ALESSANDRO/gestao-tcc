@@ -7,6 +7,9 @@ import { getTccStatusMeta } from "@/lib/tccStatus";
 import TccFilters from "@/components/TccFilters";
 import TccTable from "@/components/TccTable";
 import Pagination from "@/components/ui/Pagination";
+import PageHeader from "@/components/ui/PageHeader";
+import styles from "@/components/TccPages.module.css";
+import ui from "@/components/ui/ui.module.css";
 
 // Remove acentos e normaliza para minúsculas para comparar termos de forma equivalente
 function normalizeText(value) {
@@ -149,16 +152,11 @@ export default function TccsPage() {
 	}, [filteredTccs, page, pageSize]);
 
 	return (
-		<main className="container py-4 py-md-5">
-			<div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-				<div>
-					<h1 className="h2 fw-bold mb-1">TCCs</h1>
-					<p className="text-body-secondary mb-0">
-						Consulta, busca, visualização de PDFs e alteração de status dos trabalhos
-					</p>
-				</div>
+		<main className={`${styles.page} container py-4 py-md-5`}>
+			<div className={styles.header}>
+				<PageHeader title="TCCs" description="Consulte os trabalhos, visualize PDFs e acompanhe seus status." />
 
-				<div className="d-flex align-items-center gap-2">
+				<div className={styles.actions}>
 					<button
 						type="button"
 						onClick={loadTccs}
@@ -201,7 +199,7 @@ export default function TccsPage() {
 			/>
 
 			{loading && (
-				<div className="card bg-body-tertiary border p-5 text-center" role="status">
+				<div className={`${styles.statePanel} text-center`} role="status">
 					<div className="spinner-border text-primary mx-auto mb-3" aria-hidden="true" />
 					<p className="text-body-secondary mb-0">Carregando TCCs...</p>
 				</div>
@@ -220,7 +218,7 @@ export default function TccsPage() {
 			)}
 
 			{!loading && !error && filteredTccs.length === 0 && (
-				<div className="card bg-body-tertiary border p-5 text-center">
+				<div className={`${styles.statePanel} text-center`}>
 					<i className="fa-solid fa-folder-open fa-2x text-body-secondary mb-3" aria-hidden="true" />
 					<h2 className="h6 fw-bold">Nenhum TCC encontrado</h2>
 					<p className="text-body-secondary small mb-3">
@@ -243,12 +241,10 @@ export default function TccsPage() {
 			)}
 
 			{!loading && !error && filteredTccs.length > 0 && (
-				<>
-					<div className="d-flex justify-content-between align-items-center mb-2 small text-body-secondary">
-						<span>
-							Total encontrado: <strong>{filteredTccs.length}</strong> TCC(s)
-						</span>
-					</div>
+				<section className={`${ui.panel} ${styles.tablePanel}`} aria-label="Resultados de TCCs">
+					<p className={styles.resultCount}>
+						<strong>{filteredTccs.length}</strong> {filteredTccs.length === 1 ? "TCC encontrado" : "TCCs encontrados"}
+					</p>
 					<TccTable
 						tccs={visibleTccs}
 						onQuickStatusChange={handleQuickStatusChange}
@@ -265,7 +261,7 @@ export default function TccsPage() {
 						}}
 						itemLabel="TCC(s)"
 					/>
-				</>
+				</section>
 			)}
 		</main>
 	);

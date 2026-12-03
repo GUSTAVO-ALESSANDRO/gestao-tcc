@@ -1,9 +1,11 @@
 import DataTable from "@/components/ui/DataTable";
+import Link from "next/link";
 import EmptyState from "@/components/ui/EmptyState";
 import ErrorState from "@/components/ui/ErrorState";
 import LoadingState from "@/components/ui/LoadingState";
 import StatusBadge from "@/components/ui/StatusBadge";
 import styles from "./TccsRelacionados.module.css";
+import ui from "@/components/ui/ui.module.css";
 
 export default function TccsRelacionados({ pessoa, professor, carregando, erro, tccs, professores }) {
     const id = Number(pessoa.id);
@@ -14,7 +16,7 @@ export default function TccsRelacionados({ pessoa, professor, carregando, erro, 
     const coorientacoes = professor ? vinculados.filter((tcc) => Number(tcc.coorientador) === id).length : 0;
     const nomes = new Map(professores.map((item) => [item.id, item.nome]));
     const columns = [
-        { key: "titulo", label: "Título" },
+        { key: "titulo", label: "Título", render: (tcc) => <Link className={ui.entityLink} href={`/tccs/${tcc.id}`}>{tcc.titulo}</Link> },
         { key: "tipo", label: "Tipo", render: (tcc) => tcc.tipo_display || tcc.tipo },
         { key: "status", label: "Status", render: (tcc) => <StatusBadge status={tcc.status} label={tcc.status_display} /> },
         professor

@@ -59,6 +59,8 @@
 .fields dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .secondary dd { color: var(--muted); font-weight: 400; }
 .backButton { margin-top: 1.5rem; }
+.entityLink { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.entityLink:hover { color: var(--accent-hover); }
 @media (max-width: 767px) {
     .toolbar { align-items: stretch; flex-direction: column; padding: 1rem; }
     .pagination { padding: 1rem; }
