@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -10,33 +11,72 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
+# Arquivos do sistema operacional
 .DS_Store
-*.pem
+Thumbs.db
 
-# debug
+# Logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
-!.env.example
-
-# vercel
+# Deploy
 .vercel
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# Builds e cobertura
+build/
+dist/
+coverage/
+
+# Ambientes virtuais Python
+venv/
+.venv/
+env/
+
+# Cache Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Banco de dados local
+*.sqlite3
+*.sqlite3-journal
+
+# Arquivos enviados ao backend
+backend/media/
+backend/staticfiles/
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Arquivos de agentes de IA
+AGENTS.md
+.codex/
+.claude/
+
+# IDEs e editores
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Certificados e chaves privadas
+*.pem
+*.key
+
+# Arquivos temporários
+*.tmp
+*.bak
