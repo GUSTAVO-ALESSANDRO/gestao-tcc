@@ -6,7 +6,8 @@
     --border: #dde2e8;
     --accent: #285780;
     --hover: #f0f4f8;
-    min-height: 100%;
+    flex: 1;
+    min-width: 0;
     background: var(--canvas);
     color: var(--text);
 }
@@ -62,3 +63,16 @@
     .details { grid-template-columns: 1fr; gap: 1.25rem; padding: 1.25rem; }
 }
 @media (max-width: 420px) { .fields { grid-template-columns: 1fr; gap: 1rem; } }
+
+:global(.flex-grow-1):has(> .page) { display: flex; flex-direction: column; }
+.separator { margin-right: .65rem; }
+
+/* Valores locais permitem usar cada componente também fora das páginas de pessoas. */
+.heading, .search, .tableWrap, .breadcrumb, .details, .state {
+    --surface: #fff; --text: #20252b; --muted: #596579;
+    --border: #dde2e8; --accent: #285780; --hover: #f0f4f8;
+}
+:global([data-bs-theme="dark"]) :is(.heading, .search, .tableWrap, .breadcrumb, .details, .state) {
+    --surface: #20242a; --text: #e8ebef; --muted: #b4bec9;
+    --border: #343a43; --accent: #8ab4dc; --hover: #292f37;
+}

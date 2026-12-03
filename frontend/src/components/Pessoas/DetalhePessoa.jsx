@@ -3,7 +3,12 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import styles from "./Pessoas.module.css";
+import styles from "@/components/ui/ui.module.css";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
+import DetailCard from "@/components/ui/DetailCard";
+import LoadingState from "@/components/ui/LoadingState";
+import ErrorState from "@/components/ui/ErrorState";
 import { getApiErrorMessage } from "@/lib/apiClient";
 import { nomeRelacionado } from "./config";
 
@@ -27,29 +32,17 @@ export default function DetalhePessoa({ config }) {
     return (
         <main className={styles.page}>
             <div className="container py-4 py-md-5">
-                <nav aria-label="Navegação estrutural" className={styles.breadcrumb}>
-                    <Link href={config.rota}>{config.titulo}</Link><span aria-hidden="true">/</span><span aria-current="page">Detalhes</span>
-                </nav>
-                {estado.id !== id ? <div className={styles.state} role="status"><span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />Carregando dados...</div> : estado.erro ? (
-                    <div className={`${styles.state} ${styles.error}`} role="alert">{estado.erro}</div>
+                <Breadcrumb items={[{ label: config.titulo, href: config.rota }, { label: "Detalhes" }]} />
+                {estado.id !== id ? <LoadingState /> : estado.erro ? (
+                    <ErrorState message={estado.erro} />
                 ) : registro && <>
-                    <header className={styles.heading}>
-                        <p className={styles.eyebrow}>{config.singular}</p>
-                        <h1>{registro.nome}</h1>
-                        <p>Informações acadêmicas e identificação.</p>
-                    </header>
-                    <section className={`${styles.panel} ${styles.details}`} aria-labelledby="dados-academicos">
-                        <div className={styles.sectionIntro}>
-                            <h2 id="dados-academicos">Informações acadêmicas</h2>
-                            <p>Dados vinculados ao registro.</p>
-                        </div>
-                        <dl className={styles.fields}>
-                            {config.relacao === "curso" && <div><dt>Matrícula</dt><dd>{registro.matricula}</dd></div>}
-                            <div><dt>{config.rotuloRelacao}</dt><dd>{nomeRelacionado(registro, estado.relacionados, config)}</dd></div>
-                            <div className={styles.secondary}><dt>ID do {config.rotuloRelacao.toLowerCase()}</dt><dd>{registro[config.relacao]}</dd></div>
-                            <div className={styles.secondary}><dt>ID do registro</dt><dd>{registro.id}</dd></div>
-                        </dl>
-                    </section>
+                    <PageHeader title={registro.nome} eyebrow={config.singular} />
+                    <DetailCard title="Informações acadêmicas" fields={[
+                        ...(config.relacao === "curso" ? [{ label: "Matrícula", value: registro.matricula }] : []),
+                        { label: config.rotuloRelacao, value: nomeRelacionado(registro, estado.relacionados, config) },
+                        { label: `ID do ${config.rotuloRelacao.toLowerCase()}`, value: registro[config.relacao], secondary: true },
+                        { label: "ID do registro", value: registro.id, secondary: true },
+                    ]} />
                 </>}
                 <Link href={config.rota} className={`btn ${styles.backButton}`}>
                     <i className="fa-solid fa-arrow-left me-2" aria-hidden="true" />Voltar à listagem

@@ -2,8 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { getApiErrorMessage } from "@/lib/apiClient";
-import Busca from "./Busca";
-import styles from "./Pessoas.module.css";
+import SearchBar from "@/components/ui/SearchBar";
+import PageHeader from "@/components/ui/PageHeader";
+import LoadingState from "@/components/ui/LoadingState";
+import EmptyState from "@/components/ui/EmptyState";
+import ErrorState from "@/components/ui/ErrorState";
+import styles from "@/components/ui/ui.module.css";
 import TabelaPessoas from "./TabelaPessoas";
 
 export default function ListaPessoas({ config }) {
@@ -34,19 +38,15 @@ export default function ListaPessoas({ config }) {
     return (
         <main className={styles.page}>
             <div className="container py-4 py-md-5">
-                <header className={styles.heading}>
-                    <p className={styles.eyebrow}>Comunidade acadêmica</p>
-                    <h1>{config.titulo}</h1>
-                    <p>Consulte {config.titulo.toLowerCase()} e acesse suas informações acadêmicas.</p>
-                </header>
+                <PageHeader title={config.titulo} description={`Consulte ${config.titulo.toLowerCase()} e acesse suas informações acadêmicas.`} />
                 <section className={styles.panel} aria-label={`Consulta de ${config.titulo.toLowerCase()}`}>
                     <div className={styles.toolbar}>
-                        <Busca valor={busca} onChange={setBusca} onSubmit={pesquisar} rotulo={config.busca} />
+                        <SearchBar value={busca} onChange={setBusca} onSubmit={pesquisar} label={`Buscar por ${config.busca.toLowerCase()}`} placeholder={config.busca} />
                         {!estado.carregando && !estado.erro && <p className={styles.count} role="status"><strong>{estado.registros.length}</strong> {estado.registros.length === 1 ? "resultado" : "resultados"}</p>}
                     </div>
-                    {estado.carregando ? <div className={styles.state} role="status"><span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />Carregando dados...</div> : estado.erro ? (
-                        <div className={`${styles.state} ${styles.error}`} role="alert">{estado.erro}</div>
-                    ) : estado.registros.length === 0 ? <div className={styles.state}>Nenhum resultado encontrado. Tente outra busca.</div> : (
+                    {estado.carregando ? <LoadingState /> : estado.erro ? (
+                        <ErrorState message={estado.erro} />
+                    ) : estado.registros.length === 0 ? <EmptyState message="Nenhum resultado encontrado. Tente outra busca." /> : (
                         <TabelaPessoas registros={estado.registros} relacionados={estado.relacionados} config={config} />
                     )}
                 </section>
