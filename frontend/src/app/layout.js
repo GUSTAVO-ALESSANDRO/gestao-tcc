@@ -13,7 +13,7 @@ export default function RootLayout({ children }) {
 	}, []);
 
 	return (
-		<html lang="pt-BR" data-bs-theme="light">
+		<html lang="pt-BR" data-bs-theme="light" data-scroll-behavior="smooth">
 			<head>
 				<title>Gestão de TCCs</title>
 				<meta name="description" content="Sistema de Gestão de Trabalhos de Conclusão de Curso" />

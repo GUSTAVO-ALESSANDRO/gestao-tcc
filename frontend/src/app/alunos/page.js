@@ -1,7 +1,8 @@
-export default function AlunosPage() {
-	return (
-		<main className="container py-4">
-			<h1>Alunos</h1>
-		</main>
-	);
+"use client";
+
+import ListaPessoas from "@/components/Pessoas/ListaPessoas";
+import { alunos } from "@/components/Pessoas/config";
+
+export default function Page() {
+    return <ListaPessoas config={alunos} />;
 }
